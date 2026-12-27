@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuanyuan's Math Quest</title>
+<meta name="claude:search" content="A bilingual thirty-day math adventure game for a primary school child, English first with Chinese support. Each day is an island on a sea map grouped into weeks with an animated lesson, an exam-fix replay, a challenge card with hints, and a be-the-teacher task that earns a star, or a one-question fast pass for a silver star. Covers the hundred square, place value, rounding, dates, addition, subtraction, block graphs, tally marks, inverse operations, measuring, doubling, money, fractions, 3D shapes, symmetry, mass, capacity, time, turns, grids, pictograms, Venn diagrams and chance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE  occasion: a playful, warm children's adventure game
+   IDEA   a treasure-sea board game: seven islands, one per day, a robot guide
+   PICTURE the island map, then each lesson as a large animated board
+   COLOUR sea blue ground, sand panels, coral for action, gold for stars, green for correct
+   TYPE   Baloo 2 for titles and numbers + Nunito for text, Chinese falls back to system sans
+   LAYOUT top bar; map full width; day = stepper, big stage, caption, then questions; stacks on phone */
+:root{color-scheme:light;--sea:#1f6fd1;--sea2:#0d4a9e;--sand:#ffe4a3;--paper:#fffaf0;--card:#fff;--ink:#1b2440;--soft:#5b6584;--coral:#ff5a4e;--gold:#ffc21f;--leaf:#22b26a;--sky:#dff1ff;--violet:#7a5cff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sea);color:var(--ink);font:17px/1.55 Nunito,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,h4,.num,.big,button{font-family:"Baloo 2",Nunito,"PingFang SC","Microsoft YaHei",sans-serif}
+.zh{color:var(--soft);font-size:15px}
+button{font-size:17px;font-weight:700;border:0;border-radius:14px;min-height:44px;padding:8px 16px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .12s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--coral);color:#fff}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(3vw,14px);background:var(--sea2);color:#fff}
+.top h1{margin:0;font-size:24px;line-height:1.05;flex:1 1 200px;cursor:pointer}
+.top h1 small{display:block;font:600 13px Nunito,"PingFang SC",sans-serif;opacity:.8}
+.jar{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);padding:4px 12px;border-radius:99px;font:800 20px "Baloo 2",sans-serif}
+.tb{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;font-size:15px;padding:6px 12px;display:flex;gap:6px;align-items:center}
+.tb.off{opacity:.55}
+.tb svg{width:20px;height:20px}
+</style>
+<header class="top">
+  <h1 id="home">Yuanyuan's Math Quest<small>沅沅的 30 天数学闯关</small></h1>
+  <div class="jar" title="Stars"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#ffc21f" stroke="#c98a00"/></svg><span id="starN">0</span>/30</div>
+  <button class="tb" id="sndB" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>Sound</button>
+  <button class="tb" id="vocB" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Read aloud</button>
+  <button class="tb" id="parB">Parents 家长</button>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:18px max(4vw,16px) 6px;max-width:1240px;margin:auto;color:#fff}
+.hero .bot{width:110px}
+.bub{background:var(--paper);color:var(--ink);border-radius:20px;padding:12px 18px;position:relative;max-width:640px}
+.bub::before{content:"";position:absolute;left:-12px;top:30px;border:12px solid transparent;border-right-color:var(--paper);border-left:0}
+.bub p{margin:0}
+.bub .en{font:700 19px/1.35 Nunito,sans-serif}
+.map{position:relative;max-width:1240px;margin:0 auto 24px;padding:0 max(3vw,10px)}
+.sea{position:relative;width:100%;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 20% 20%,#3d8eea,transparent 55%),radial-gradient(circle at 80% 90%,#2b7fe0,transparent 50%),linear-gradient(#2a7ee0,#165cb8)}
+.sea .waves{position:absolute;inset:0;background-image:radial-gradient(ellipse 18px 6px at 50% 100%,transparent 60%,rgba(255,255,255,.18) 62%,transparent 70%);background-size:46px 26px;opacity:.7}
+.sea svg.path{position:absolute;inset:0;width:100%;height:100%}
+.isl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;box-shadow:none;padding:0;width:120px}
+.isl .disc{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf,var(--sand) 55%,#e9b95a);display:grid;place-items:center;font:800 34px "Baloo 2",sans-serif;color:var(--ink);box-shadow:0 0 0 6px rgba(255,255,255,.35),0 10px 0 rgba(4,40,100,.35);position:relative}
+.isl .disc::after{content:"";position:absolute;top:-10px;width:30px;height:22px;border-radius:50% 50% 40% 40%;background:#2fbf71;left:50%;transform:translateX(-10%) rotate(-20deg);box-shadow:-14px 4px 0 -2px #26a862}
+.isl .lab{background:#fff;color:var(--ink);border-radius:10px;padding:1px 8px;font:800 14px/1.3 "Baloo 2",sans-serif;text-align:center;max-width:130px}
+.isl.lock .disc{filter:grayscale(1) brightness(.85)}
+.isl.lock .lab{opacity:.8}
+.isl.next .disc{animation:bob 1.6s ease-in-out infinite}
+.isl .badge{position:absolute;right:-6px;bottom:-4px;width:34px;height:34px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;color:#fff;margin:10px 0 0;font-size:15px}
+.trophy{margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:center;color:#fff;font-weight:800}
+</style>
+<main id="mapV">
+  <section class="hero">
+    <div class="bot" id="heroBot"></div>
+    <div class="bub"><p class="en" id="heroEn"></p><p class="zh" id="heroZh"></p></div>
+  </section>
+  <section class="map"><nav class="wk" id="wk"></nav><div class="sea" id="sea"><div class="waves"></div></div>
+    <div class="trophy" id="trophy"></div>
+  </section>
+</main>
+
+<style>
+.day{max-width:1100px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+.dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#fff}
+.dhead h2{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;flex:1 1 260px}
+.dhead h2 small{display:block;font:700 15px Nunito,"PingFang SC",sans-serif;opacity:.85}
+.keys{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.key{background:rgba(255,255,255,.95);border-radius:99px;padding:3px 12px 3px 6px;font-size:15px;display:flex;gap:6px;align-items:center;min-height:36px;box-shadow:none}
+.key b{font-weight:800}
+.key i{font-style:normal;color:var(--soft)}
+.spk{width:26px;height:26px;border-radius:50%;background:var(--sky);display:inline-grid;vertical-align:middle;cursor:pointer;place-items:center;flex:none}
+.spk svg{width:15px;height:15px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.steps button{background:rgba(255,255,255,.18);color:#fff;box-shadow:none;font-size:15px;line-height:1.1;padding:6px 4px;display:flex;flex-direction:column;align-items:center}
+.steps button small{font:600 12px Nunito,"PingFang SC",sans-serif;opacity:.85}
+.steps button.cur{background:var(--paper);color:var(--ink)}
+.steps button.ok::after{content:"✓";position:absolute;top:-7px;right:-3px;background:var(--leaf);color:#fff;border-radius:50%;width:20px;height:20px;font-size:13px;line-height:20px}
+.panel{background:var(--paper);border-radius:24px;padding:clamp(14px,3vw,26px);box-shadow:0 8px 0 rgba(4,40,100,.35)}
+.tag{display:inline-block;background:var(--sky);color:var(--sea2);border-radius:8px;padding:2px 10px;font-weight:800;font-size:14px;margin-bottom:8px}
+</style>
+<main id="dayV" class="hide">
+  <div class="day">
+    <div class="dhead"><button id="backB">← Map 地图</button><h2 id="dTitle"></h2></div>
+    <div class="keys" id="dKeys"></div>
+    <nav class="steps" id="steps"></nav>
+    <section class="panel" id="panel"></section>
+  </div>
+</main>
+
+<style>
+.stage{background:#fff;border-radius:18px;min-height:330px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden;border:3px solid #f2e3bd}
+.cap{display:flex;gap:12px;align-items:flex-start;margin:14px 0 8px}
+.cap .bot{width:64px;flex:none}
+.cap .txt{flex:1}
+.cap .en{font:800 19px/1.4 Nunito,sans-serif;margin:0}
+.cap .zh{margin:4px 0 0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#e6d6ad}
+.dots i.on{background:var(--coral)}
+.row2{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center;width:100%}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:170px}
+.big{font-size:clamp(44px,8vw,72px);font-weight:800;line-height:1;color:var(--sea2)}
+.eq{font:800 22px/1.3 "Baloo 2",sans-serif;text-align:center;min-height:1.3em}
+.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.3)}}
+.hsq{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:min(100%,360px)}
+.hsq b{aspect-ratio:1;display:grid;place-items:center;font:700 13px "Baloo 2",sans-serif;background:#eef5ff;border-radius:5px;transition:background .25s,transform .25s}
+.hsq b.trail{background:var(--sand)}
+.hsq b.on{background:var(--coral);color:#fff;transform:scale(1.22);z-index:1}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+.pad button{padding:0;font-size:15px;line-height:1}
+.pad button:nth-child(1){grid-column:2}
+.pad button:nth-child(2){grid-column:1;grid-row:2}
+.pad button:nth-child(3){grid-column:3;grid-row:2}
+.pad button:nth-child(4){grid-column:2;grid-row:3}
+.win3{display:grid;grid-template-columns:repeat(3,72px);gap:6px}
+.win3 b{height:72px;border-radius:12px;background:#eef5ff;display:grid;place-items:center;font:800 28px "Baloo 2",sans-serif;transition:.3s}
+.win3 b.q{background:var(--sand);color:var(--coral)}
+.win3 b.on{background:var(--coral);color:#fff}
+.stk{display:flex;flex-direction:column-reverse;gap:4px;width:min(260px,70vw)}
+.strip{height:18px;border-radius:5px;background:repeating-linear-gradient(90deg,#ff8a3d 0 calc(10% - 2px),#ffb37a calc(10% - 2px) 10%);color:#fff;font:800 12px/18px "Baloo 2";text-align:center;animation:drop .4s}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}}
+.pv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:620px}
+.pv .col{background:#f7fbff;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pv h4{margin:0;font-size:17px;line-height:1.1;text-align:center}
+.pv h4 small{display:block;font:600 13px Nunito,"PingFang SC",sans-serif;color:var(--soft)}
+.bx{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:120px;align-content:flex-start}
+.flat{width:46px;height:46px;background:#3b82f6;background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);background-size:4.6px 4.6px;border-radius:4px;animation:drop .35s}
+.rod{width:9px;height:46px;background:#22b26a;background-image:linear-gradient(rgba(255,255,255,.45) 1px,transparent 1px);background-size:9px 4.6px;border-radius:3px;animation:drop .35s}
+.one{width:11px;height:11px;background:var(--coral);border-radius:3px;animation:drop .35s}
+.dg{font:800 40px "Baloo 2";color:var(--ink)}
+.nl{position:relative;width:min(100%,640px);height:120px;margin:0 14px}
+.nl .ln{position:absolute;left:0;right:0;top:70px;height:4px;background:var(--ink);border-radius:2px}
+.nl .tk{position:absolute;top:62px;width:2px;height:20px;background:var(--ink);transform:translateX(-1px)}
+.nl .tk.s{top:66px;height:12px;background:#8a93ad}
+.nl .tl{position:absolute;top:86px;transform:translateX(-50%);font:800 16px "Baloo 2"}
+.nl .mag{position:absolute;top:30px;transform:translateX(-50%);width:26px;height:22px;border:6px solid var(--coral);border-bottom:0;border-radius:14px 14px 0 0;transition:.3s}
+.nl .mag.on{border-color:var(--gold);transform:translateX(-50%) scale(1.3)}
+.ball{position:absolute;top:22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:var(--violet);color:#fff;font:800 16px/44px "Baloo 2";text-align:center;transition:left 1.1s cubic-bezier(.5,0,.3,1.2);z-index:2}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,480px)}
+.ncard{background:#f7fbff;border-radius:14px;padding:8px;text-align:center;font:800 30px/1.1 "Baloo 2";position:relative;transition:.3s}
+.ncard small{display:block;font-size:17px;color:var(--soft);min-height:1.3em}
+.ncard.cur{background:var(--sand)}
+.ncard.yes small{color:var(--leaf)}
+.ncard.no{background:#ffe1de}
+.ncard.no small{color:var(--coral)}
+.stamp{position:absolute;inset:auto 0 -6px;transform:rotate(-8deg);color:var(--coral);border:3px solid var(--coral);border-radius:8px;font-size:15px;background:#fff;animation:pop .4s}
+.circ{border:3px solid var(--coral);border-radius:50%;padding:0 8px;animation:pop .5s}
+.part{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.chip{border-radius:14px;padding:6px 14px;font:800 32px "Baloo 2";color:#fff;animation:drop .4s}
+.cH{background:#3b82f6}.cT{background:#22b26a}.cO{background:var(--coral)}
+.plus{font:800 28px "Baloo 2";color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:min(100%,420px)}
+.cal b{font:800 15px/34px "Baloo 2";text-align:center;border-radius:8px;background:#f2f6fc;transition:.3s}
+.cal b.h{background:none;color:var(--soft);font-size:13px}
+.cal b.wed{background:#e4eeff}
+.cal b.on{background:var(--coral);color:#fff;transform:scale(1.15)}
+.cal b.e{background:none}
+.colc{display:grid;grid-template-columns:40px repeat(3,52px);gap:2px 6px;font:800 36px/1.15 "Baloo 2";text-align:center}
+.colc .hd{font-size:14px;color:var(--soft)}
+.colc .cy{font-size:20px;color:var(--coral);height:26px}
+.colc .rule{grid-column:1/-1;height:4px;background:var(--ink);border-radius:2px}
+.colc .hl{background:var(--sand);border-radius:8px}
+.colc .q{color:var(--coral);background:#ffe1de;border-radius:8px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:230px;width:min(100%,520px);border-bottom:4px solid var(--ink);padding:0 6px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.bar .b{width:100%;border-radius:8px 8px 0 0;height:0;transition:height .8s cubic-bezier(.3,1.4,.5,1);position:relative;overflow:hidden}
+.bar .v{font:800 20px "Baloo 2";opacity:0;transition:.3s}
+.bar .v.on{opacity:1}
+.bar .ex{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 6px,transparent 6px 12px);transition:height .6s}
+.blab{display:flex;gap:10px;width:min(100%,520px);padding:0 6px}
+.blab span{flex:1;text-align:center;font-size:14px;font-weight:800}
+.tal{display:inline-flex;gap:14px;flex-wrap:wrap;min-height:64px;align-items:center}
+.tal .g{position:relative;display:flex;gap:7px;height:60px;padding:0 4px}
+.tal .g i{width:5px;height:60px;background:var(--ink);border-radius:3px;animation:drop .3s}
+.tal .g s{position:absolute;left:-6px;right:-6px;top:26px;height:5px;background:var(--coral);border-radius:3px;transform:rotate(-28deg);animation:pop .3s}
+.tape{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font:800 34px "Baloo 2"}
+.box{background:#eef5ff;border-radius:14px;padding:4px 16px;min-width:76px;text-align:center}
+.arr{font-size:20px;color:var(--leaf);opacity:0;transition:.4s}
+.arr.on{opacity:1}
+.arr.bk{color:var(--violet)}
+.cbar{display:flex;width:min(100%,560px);height:64px;border-radius:14px;overflow:hidden;font:800 24px/64px "Baloo 2";color:#fff;text-align:center}
+.cbar div{transition:width .7s;white-space:nowrap;overflow:hidden}
+.ruler{position:relative;width:min(100%,600px);height:80px;background:#ffd76a;border-radius:6px;margin-top:70px;box-shadow:inset 0 -6px 0 #e9b93f}
+.ruler .t{position:absolute;top:0;width:2px;background:var(--ink)}
+.ruler .n{position:absolute;top:36px;transform:translateX(-50%);font:800 15px "Baloo 2"}
+.eras{position:absolute;bottom:100%;height:40px;background:linear-gradient(#ff8fb3,#ff6b9a);border-radius:8px 8px 2px 2px;transition:left 1s,opacity .4s;color:#fff;font:800 15px/40px "Baloo 2";text-align:center}
+.jump{position:absolute;bottom:calc(100% + 44px);height:22px;border:3px solid var(--violet);border-bottom:0;border-radius:40px 40px 0 0;animation:pop .3s}
+.jump span{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font:800 16px "Baloo 2";color:var(--violet)}
+.zoom{display:flex;width:min(100%,560px);height:70px;border:4px solid var(--ink);border-radius:8px;background:#fff7d6}
+.zoom div{flex:1;border-right:2px solid var(--ink);display:grid;place-items:center;font:800 15px "Baloo 2";animation:drop .3s}
+.zoom div:nth-child(even){background:#ffe9a6}
+.ppl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.kid{display:flex;flex-direction:column;align-items:center;gap:4px;animation:drop .4s;width:96px}
+.kid .face{width:48px;height:48px;border-radius:50%;position:relative}
+.kid .face::before{content:"";position:absolute;left:12px;top:18px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:18px 0 0 var(--ink)}
+.kid .face::after{content:"";position:absolute;left:16px;top:28px;width:16px;height:8px;border-bottom:3px solid var(--ink);border-radius:0 0 10px 10px}
+.kid .plate{width:96px;min-height:44px;border-radius:50%/40%;background:#f1f1f1;border:3px solid #ddd;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;padding:6px}
+.kid small{font-weight:800;font-size:14px}
+.sw{width:14px;height:14px;border-radius:50%;animation:pop .3s}
+.pile{display:flex;flex-wrap:wrap;gap:4px;width:min(100%,300px);justify-content:center;min-height:40px}
+.dotg{display:flex;flex-direction:column;gap:5px}
+.dotg div{display:flex;gap:5px;animation:drop .35s}
+.dotg i{width:18px;height:18px;border-radius:50%}
+.dbar{height:44px;border-radius:10px;font:800 22px/44px "Baloo 2";color:#fff;text-align:center;transition:.6s}
+.bodyc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,560px)}
+.bodyc div{background:#f7fbff;border-radius:14px;padding:10px;text-align:center;font-weight:800}
+.bodyc b{display:block;font:800 44px "Baloo 2"}
+input.sl{width:min(100%,520px);accent-color:var(--coral);height:44px}
+.seg{display:flex;gap:6px}
+.seg button.on{background:var(--sea2);color:#fff}
+</style>
+
+<style>
+.qs{display:grid;gap:14px;margin-top:16px}
+.q{background:#fff;border-radius:18px;padding:16px;border:3px solid #f2e3bd;position:relative}
+.q.done{border-color:var(--leaf)}
+.q .qn{position:absolute;top:-14px;left:14px;background:var(--sea2);color:#fff;border-radius:10px;padding:0 10px;font:800 15px/26px "Baloo 2"}
+.q.done .qn{background:var(--leaf)}
+.qt{font:700 20px/2.1 Nunito,sans-serif;margin-top:4px}
+.qt input{font:800 22px "Baloo 2",sans-serif;width:4.2em;height:46px;text-align:center;border:3px solid #c9d6ee;border-radius:12px;background:#f7fbff;color:var(--ink);vertical-align:middle;padding:0 4px}
+.qt input.w{width:6em}
+.qt input.bad{border-color:var(--coral);background:#fff0ee;animation:shake .4s}
+.qt input.good{border-color:var(--leaf);background:#eafaf1}
+.opts{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle}
+.opts button{font-size:19px;min-width:52px;background:#f2f6fc;box-shadow:0 3px 0 #c9d6ee}
+.opts button.sel{background:var(--sea2);color:#fff}
+.opts.bad button.sel{background:var(--coral);animation:shake .4s}
+.opts.good button.sel{background:var(--leaf)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f7fbff;border-left:5px solid var(--sea2);border-radius:10px;padding:2px 10px;margin:6px 0}
+.sub+.sub{border-left-color:var(--coral)}
+.sub.solo{border-left-color:var(--sea2)}
+.intro{font-weight:700;line-height:1.5;margin:2px 0}
+.sl{font:800 22px "Baloo 2";color:var(--sea2);flex:none}
+.sub+.sub .sl{color:var(--coral)}
+.qa{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.fb{font-weight:800}
+.fb.ok{color:var(--leaf)}
+.fb.no{color:var(--coral)}
+.hint{background:#fff7dc;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:16px}
+.tbox{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;vertical-align:middle;background:#f7fbff;border:3px solid #c9d6ee;border-radius:12px;padding:4px 8px}
+.tbox .tal{min-height:60px}
+.tbox .tal .g i{height:44px}
+.tbox .tal .g{height:44px}
+.tbox .tal .g s{top:18px}
+.ccard{background:linear-gradient(135deg,var(--gold),#ff9f1c);color:var(--ink);border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.ccard h3{margin:0;font-size:26px;line-height:1.05}
+.next{display:flex;justify-content:flex-end;margin-top:16px;gap:8px;flex-wrap:wrap}
+.mood{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.mood button{display:flex;flex-direction:column;align-items:center;padding:10px;background:#fff;box-shadow:0 3px 0 #e6d6ad;line-height:1.2}
+.mood button.sel{background:var(--sea2);color:#fff}
+.mood button small{font:600 13px Nunito,"PingFang SC",sans-serif}
+.teach{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.tcard{background:#fff;border-radius:18px;padding:16px;border:3px dashed var(--violet)}
+.tcard h3{margin:0 0 6px;font-size:26px;line-height:1.1;color:var(--violet)}
+.ov{position:fixed;inset:0;background:rgba(9,30,70,.6);display:grid;place-items:center;z-index:20;padding:16px}
+.ovc{background:var(--paper);border-radius:28px;padding:24px;max-width:560px;width:100%;text-align:center;max-height:92vh;overflow:auto;animation:pop .5s}
+.ovc h3{font-size:34px;line-height:1.05;margin:6px 0}
+.bigstar{width:130px;animation:spin 1.2s ease-out}
+@keyframes spin{from{transform:scale(0) rotate(-180deg)}}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.par{text-align:left}
+.par table{width:100%;border-collapse:collapse;font-size:14px}
+.par td,.par th{border-bottom:1px solid #eadcb5;padding:6px 4px;vertical-align:top;text-align:left}
+.par input[type=text]{width:100%;font-size:16px;padding:10px;border-radius:10px;border:2px solid #c9d6ee}
+.par label{display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:700}
+.par input[type=checkbox]{width:24px;height:24px}
+.bot svg{width:100%;height:auto;display:block}
+.blink{animation:blink 4s infinite;transform-origin:50% 44%}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media(max-width:640px){
+ .hero{grid-template-columns:70px minmax(0,1fr);gap:10px}.hero .bot{width:70px}
+ .bub .en{font-size:17px}
+ .steps button{font-size:13px}.steps button small{display:none}
+ .teach{grid-template-columns:minmax(0,1fr)}
+ .cap .bot{width:48px}.cap .en{font-size:17px}
+ .qt{font-size:18px}
+ .win3{grid-template-columns:repeat(3,60px)}.win3 b{height:60px;font-size:24px}
+ .colc{font-size:30px;grid-template-columns:30px repeat(3,44px)}
+ .isl{width:96px}.isl .disc{width:64px;height:64px;font-size:28px}.isl .lab{font-size:12px}
+}
+</style>
+
+<style>
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-weight:800;margin:0 2px}
+.fr b:first-child{border-bottom:3px solid currentColor;padding:0 3px 2px}
+.fr b:last-child{padding-top:2px}
+.arc{position:absolute;top:40px;height:26px;border:3px solid var(--leaf);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;animation:pop .3s}
+.arc span{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font:800 15px "Baloo 2";color:var(--leaf);white-space:nowrap;background:#fff;padding:0 3px;border-radius:6px}
+.arc.bk{border-color:var(--coral)}.arc.bk span{color:var(--coral)}
+.prs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:70px}
+.pc{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:10px;background:#eef5ff}
+.pc i{width:22px;height:22px;border-radius:50%;background:var(--violet);animation:drop .3s}
+.pc.lone{background:#ffe1de}.pc.lone i{background:var(--coral)}
+.rul{font:800 16px "Baloo 2";color:var(--leaf);align-self:flex-start}
+.coin{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d7dde8 60%,#a9b3c4);border:3px solid #8a93ad;display:inline-grid;place-items:center;font:800 16px "Baloo 2";animation:drop .35s}
+.coin.g{background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd25a 60%,#d9a400);border-color:#b8860b}
+.tf{display:grid;grid-template-columns:repeat(5,52px);gap:6px;padding:8px;border:4px solid var(--ink);border-radius:10px}
+.tf i{height:52px;border-radius:50%;background:#eef2f8;transition:background .3s}
+.xo{color:#8a93ad;font-size:.55em;margin-right:2px}.nd{color:var(--coral)}
+.fing{display:flex;gap:6px;align-items:flex-end;height:120px}
+.fing span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fing i{width:22px;height:90px;border-radius:11px 11px 4px 4px;background:#ffd3b0;border:2px solid #c98a5a;transition:height .4s,background .4s}
+.fing small{font-weight:800;font-size:13px}
+.fing .down i{height:30px;background:#ccc}.fing .L i{background:#9fd0ff}.fing .R i{background:#b7f0c2}
+.kid .plate.pick{border-color:var(--gold);background:#fff4cc}
+.arr2{display:flex;flex-direction:column;gap:8px;transition:transform 1s}
+.arr2 div{display:flex;gap:8px}.arr2 i{width:26px;height:26px;border-radius:50%;background:#3b82f6}
+.arr2.turn{transform:rotate(90deg)}
+.wall{width:min(100%,520px);display:flex;flex-direction:column;gap:4px}
+.wr{display:flex;gap:3px}
+.wr span{flex:1;height:44px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:15px;animation:drop .35s;transition:box-shadow .3s,opacity .3s}
+.wr span.hi{box-shadow:0 0 0 4px var(--gold)}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;width:100%;max-width:640px}
+.gc{background:#f7fbff;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;animation:drop .4s backwards}
+.gc b{font-weight:800}.gc small{color:var(--soft)}
+.see{position:relative;width:min(100%,420px);height:170px}
+.plank{position:absolute;left:5%;right:5%;top:90px;height:14px;background:#b5651d;border-radius:7px;transition:transform 1s;display:flex;justify-content:space-between;padding:0 12px}
+.obj{margin-top:-50px}
+.fulc{position:absolute;left:50%;top:104px;transform:translateX(-50%);border:28px solid transparent;border-bottom:50px solid var(--ink);border-top:0}
+#ck{position:relative}
+.m5l{position:absolute;transform:translate(-50%,-50%);background:var(--coral);color:#fff;border-radius:99px;padding:0 6px;font:800 13px "Baloo 2";animation:pop .3s}
+.tt{border-collapse:collapse;font:800 20px "Baloo 2";min-width:260px}
+.tt td,.tt th{padding:6px 16px;border-bottom:2px solid #e6ecf5;text-align:left}
+.tt th{font-size:15px;color:var(--soft)}
+.tt tr.hl td{background:var(--sand)}
+.cmp{position:relative;width:250px;height:250px;display:grid;place-items:center}
+.cmp b{position:absolute;transform:translate(-50%,-50%);font:800 24px "Baloo 2";color:var(--sea2)}
+.cmp b[style*="right"]{transform:translate(0,-50%)}.cmp b[style*="bottom"]{transform:translate(-50%,0)}.cmp b[style*="left:0"]{transform:translate(0,-50%)}
+.grd{display:grid;grid-template-columns:24px repeat(6,40px);gap:3px}
+.grd i{height:40px;background:#e9f3ff;border-radius:6px;transition:.3s}
+.grd i.tw{background:var(--sand)}
+.grd i.tk{background:var(--coral);box-shadow:0 0 0 3px #fff inset}
+.grd i.tr{background:var(--gold)}
+.grd .gl{font:800 15px "Baloo 2";display:grid;place-items:center;color:var(--soft)}
+.pst{display:inline-block;width:30px;height:30px;animation:pop .3s}
+.pst.half{clip-path:inset(0 50% 0 0)}
+.key2{font-weight:800;display:flex;align-items:center;gap:6px}
+.pic{display:grid;gap:8px;width:min(100%,520px)}
+.pic div{display:grid;grid-template-columns:120px 1fr 40px;align-items:center;background:#f7fbff;border-radius:10px;padding:4px 10px}
+.pic em{font:800 22px "Baloo 2";font-style:normal;text-align:right}
+.sbc{display:flex;gap:6px;width:min(100%,460px);height:240px}
+.ax{display:flex;flex-direction:column;justify-content:space-between;font:800 14px "Baloo 2";padding-bottom:22px;margin-top:-8px}
+.bb{flex:1;position:relative;display:flex;gap:14px;align-items:flex-end;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);padding:0 10px;margin-bottom:22px}
+.bb>i{position:absolute;left:0;right:0;border-top:1px dashed #c9d6ee}
+.br{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.br small{position:absolute;bottom:-24px;font-weight:800;font-size:13px}
+.b2{width:100%;height:0;border-radius:6px 6px 0 0;transition:height .8s;position:relative;z-index:1}
+.b2.hlb{box-shadow:0 0 0 4px var(--gold)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,520px)}
+.two>div{background:#f7fbff;border-radius:14px;padding:8px;min-height:120px}
+.two h4{margin:0 0 6px;text-align:center}
+.two>div>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.balls i{width:26px;height:26px;border-radius:50%;animation:drop .3s}
+.venn{position:relative;width:min(100%,520px);aspect-ratio:10/6;background:#fafcff;border:3px solid #c9d6ee;border-radius:14px}
+.vc{position:absolute;top:6%;width:50%;aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);display:flex;justify-content:center;padding-top:6%}
+.vc b{font-size:14px;line-height:1.1}
+.vn{position:absolute;transform:translate(-50%,-50%);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 8px;font:800 20px "Baloo 2";animation:pop .4s;display:inline-block}
+.car{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(100%,520px)}
+.car>b{background:var(--sky);border-radius:8px;padding:6px;font-size:14px;text-align:center;line-height:1.2;display:grid;place-items:center}
+.car>b:first-child{background:none}
+.car>div{background:#f7fbff;border-radius:8px;min-height:80px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:6px}
+.chs{position:relative;width:min(100%,560px);padding-top:34px}
+.cbg{height:22px;border-radius:11px;background:linear-gradient(90deg,#ff5a4e,#ffb020,#9fd8a0,#22b26a)}
+.mk{position:absolute;top:0;left:0;transform:translateX(-50%);border:14px solid transparent;border-top:24px solid var(--ink);transition:left 1s}
+.cl{display:flex;justify-content:space-between;margin-top:6px;font-weight:800;font-size:14px;text-align:center;line-height:1.2}
+.bm{display:flex;flex-direction:column;gap:10px;width:min(100%,560px)}
+.bmr{display:flex;gap:3px;animation:drop .4s}
+.bmr span{height:50px;border-radius:8px;display:grid;place-items:center;color:#fff;font:800 19px "Baloo 2";white-space:nowrap;overflow:hidden}
+.bmr span.hat{background:repeating-linear-gradient(45deg,#ff5a4e 0 8px,#ffb3ab 8px 16px)!important}
+.clue{display:grid;gap:8px;width:min(100%,520px)}
+.clue div{display:flex;align-items:center;gap:10px;background:#f7fbff;border-radius:12px;padding:8px 12px;font-weight:800}
+.clue small{color:var(--soft);flex:1}.clue b{font:800 26px "Baloo 2";color:var(--sea2)}
+.recap{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+.recap span{background:var(--sand);border-radius:99px;padding:2px 12px;font-weight:800;font-size:15px}
+.boom{animation:pop .4s;background:var(--gold)!important}
+.gone{opacity:.15;transform:scale(.6);transition:.3s}
+.qv{display:flex;justify-content:center;margin:6px 0}
+.wk{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 10px}
+.wk button{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;font-size:15px;line-height:1.15;padding:6px 12px;display:flex;flex-direction:column;align-items:center}
+.wk button small{font:700 12px Nunito,sans-serif;opacity:.9}
+.wk button.on{background:var(--paper);color:var(--ink)}
+.isl.champ .disc{background:radial-gradient(circle at 35% 30%,#fff6c9,var(--gold) 60%,#d99a00)}
+.fpc{display:grid;gap:10px;margin-top:10px}
+.fpc button{display:flex;flex-direction:column;align-items:center;padding:12px;font-size:20px;line-height:1.2}
+.fpc button small{font:700 13px Nunito,"PingFang SC",sans-serif;opacity:.9}
+.cert{border:6px double var(--gold);border-radius:20px;padding:18px;background:#fff}
+@media(max-width:640px){.grd{grid-template-columns:20px repeat(6,34px)}.grd i{height:34px}.tf{grid-template-columns:repeat(5,42px)}.tf i{height:42px}.pic div{grid-template-columns:90px 1fr 34px}.pst{width:24px;height:24px}.fing i{width:18px}}
+</style>
+<script>
+{
+/* ---------- state ---------- */
+const KEY='yy-math-quest-v1';
+const S={stars:{},fast:{},done:{},teach:{},mood:{},unlockAll:false,reward:'',sound:true,voice:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const $=(s,r=document)=>r.querySelector(s);
+const STOP={};let tok=0;
+const sleep=ms=>{const my=tok;return new Promise((res,rej)=>setTimeout(()=>my===tok?res():rej(STOP),ms))};
+const fmt=n=>n>=1000?n.toLocaleString('en-GB'):String(n);
+
+/* ---------- sound + voice ---------- */
+let AC;
+function tone(f,d=.12,type='sine',t0=0,vol=.16){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={ok(){[523,659,784].forEach((f,i)=>tone(f,.2,'triangle',i*.09))},no(){tone(200,.22,'square',0,.05)},pop(){tone(760+Math.random()*200,.07)},star(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.11))}};
+/* speech: pre-recorded neural voice (Bella, US English) with browser fallback */
+const PACK={};'5loh1o:1,1cofq21:1,1njryqy:1,1o8qrzk:1,1d4rb6t:1,1ahmowk:1,rv453r:1,1ipzy98:1,jk04eq:1,rj21j2:1,xs7c5k:1,1br4fut:1,1m0sozk:1,xb7ij4:1,84pnyl:1,g77ae3:1,u0i8nc:1,4zbqzt:1,111s21o:1,17cf46v:1,dy5snw:2,awc5lz:2,1f23yp2:2,beqvmp:2,1o7wzrd:2,16nw6g6:2,1oc3gom:2,1quka8y:2,17vjn5x:2,ia96iz:2,1j4dkzn:2,czbodr:2,1oh1rof:2,13d68d7:2,1wd1yxt:2,17lj8m0:2,1vfq89l:2,1tt2tce:2,1gjsgyl:2,tbndi2:2,9zdm96:3,iwdbjy:3,xh9po8:3,gfk7lg:3,1c3cot:3,1y1ylvb:3,1o4hhan:3,tr2mxc:3,dskymq:3,lgdxwc:3,1rp1ztr:3,1de4jj4:3,1ommq5q:3,bd3zt8:3,1tcw3pj:3,7tty9e:3,ccwtbl:3,gd9gr7:4,1vowa28:4,1t2ygjm:4,1eo2k4n:4,1vo5ssb:4,iit7j5:4,uxye9j:4,1e5ji9h:4,hllsg5:4,can7qu:4,tcb7qo:4,yajn4d:4,1251iec:4,1hgxcw5:4,115yiab:4,1n7dk9w:4,1h5mmrj:4,84pf50:4,10ja43s:5,tiidch:5,1de2glf:5,3iin9c:5,mw5p99:5,slwu52:5,1wvrrf0:5,gk7392:5,rohddq:5,t8ma42:5,14tvzk2:5,7demz8:5,1cwwta5:5,1h7sy50:5,101s4r2:5,kj4nzk:5,1u7ueaj:5,sry7yd:6,lhscmx:6,10kn9xx:6,hjd4vc:6,1hqb4zx:6,9dl5ts:6,1sxvtf1:6,14rsc8e:6,ll0c15:6,1jphoqs:6,jy6og2:6,d0pjwu:6,1am26x6:6,32grkd:6,2yb2tw:6,mshdiy:6,148bjsy:6,1nkgjvr:6,1wntokd:6,1drk9ce:6,eqbyrg:7,1li8zwj:7,1ywwjt1:7,r04c4w:7,18nd7ns:7,1nl13fo:7,14m7xta:7,1t7c8r3:7,15gxuye:7,6crexg:7,1vvhhms:7,1dkj2m1:7,v0ke8e:7,tpqgcd:7,1mdrx79:7,xtmqvk:7,1m99dac:7,h1f0ph:7,1u94y4s:8,122okax:8,1gr0u5w:8,vyf79z:8,18w1f1o:8,1lp6xf:8,svrlwj:8,19390ye:8,5fw3kb:8,118fuc7:8,11fromr:8,1b5cksg:8,c76kbc:8,w8ecw:8,dwc5ng:8,1y2wlgm:8,fh3u2r:8,16shgq1:8,1tgund6:8,izykug:8,mqq876:9,x12egn:9,gpz2aw:9,vlskhx:9,143fwpj:9,1xyyndf:9,18p3huh:9,1yc2po:9,1mupemp:9,bs2cb1:9,9gdo70:9,bzunag:9,13g34ds:9,1toxpji:9,iipqiq:9,1ocr0n4:9,ghzks4:9,1desrye:9,y97bjz:9,19b8awk:10,1rj9t9:10,w2jzxg:10,1ijflys:10,vsu94t:10,1j21y66:10,1izm88c:10,1nwazfy:10,jvqavo:10,12dfyp4:10,1x2y5pu:10,1mlumzf:10,a81oph:10,vrl0ki:10,hh5jyz:10,r0sfye:10,lukkij:10,ej7yli:11,uv2el0:11,1b6sq9y:11,1guspf0:11,13lxnr2:11,1xkie5b:11,hckutj:11,giispf:11,1xwj9g8:11,dnicer:11,9jtdzw:11,1s230ye:11,7deoe:11,xwve7n:11,ihuq14:11,153omqo:11,1546q9o:11,ysjnc4:11,1b3j7qp:12,1d79oq3:12,rzrjog:12,1f35coj:12,1rim0xr:12,qdbu12:12,1897x0w:12,4i167n:12,6nh5hk:12,129hmxz:12,1e7k81l:12,thx2vg:12,1fluujn:12,no9wtc:12,o7yl1j:12,17p98wl:12,fswfr2:13,13fnrlb:13,1nth9b5:13,5fkjpd:13,byghaa:13,1h6q91u:13,1mlxqku:13,1teeyed:13,1qj0k5r:13,ck8r0w:13,1ru2fux:13,1nbd671:13,cf1g4i:13,1cgm03b:13,574sm5:13,5eafke:13,gf46l9:14,s8606e:14,12dwizq:14,lr5sc1:14,1vn4pz:14,pz6wnk:14,g2tbqw:14,h69qww:14,jd1oik:14,8yguuq:14,1lonuvf:14,1gwobgw:14,15rhwlk:14,wiajlh:14,1y09cdz:14,981ea:15,1569ve7:15,10ozyo3:15,owlhbb:15,tejj26:15,1qmg3rh:15,1kxfo8m:15,1205nqs:15,o1usxc:15,1tcgx57:15,ujsgob:15,ao5ke6:15,xnl6ou:15,1iquumn:15,109helt:15,10ipvqq:15,14ni9rt:15,1ucmdb4:15,143aja8:16,1j9qljf:16,t6uqnc:16,wfm8iv:16,nxaph0:16,11dbnc3:16,1a2yhcw:16,1tbkbvl:16,1omc8nn:16,d0yoy8:16,14p2azm:16,1901dr7:16,89bjcf:16,m59gth:16,r1p3m6:16,mb2bga:16,19ywh6c:16,130r1ip:16,mcayyr:17,1juxk1b:17,ibunx1:17,1slmtbl:17,cqq6dn:17,ilblrl:17,1dnqzsn:17,bdjrrx:17,1xhcfz5:17,1feuqxw:17,1d58phi:17,1wrghna:17,mxf1te:17,12064su:17,1rn4906:17,1jzhlp6:17,1sl5lw5:18,2ucilf:18,4u01y4:18,o4ntbw:18,higjsb:18,tuhdls:18,1c18y5r:18,16yjfgf:18,c19byo:18,1ky1282:18,1y8v0p7:18,x72o2e:18,w9thkx:18,18k2h60:18,zm1fwj:18,1wkslsk:18,114ddyr:18,1lsn5x0:18,15ydkhv:18,1jop7bs:19,4svgib:19,1w0e043:19,1udhqqa:19,d9bm4i:19,14q4wq2:19,4fxt7i:19,8py7jx:19,cwa4fv:19,auhfg5:19,tlspow:19,10vdj2:19,zmzl25:19,16p5ysn:19,1apd1ib:19,1g06t3m:19,13i6o87:19,n3wlyk:19,1wni2qm:20,1d9iu1z:20,1q04x5d:20,1a85q8u:20,d27lnh:20,1pzy3lz:20,16ksstg:20,1s5z9gf:20,7d0uax:20,16dnixa:20,948dy3:20,16q28b9:20,oeadwt:20,7mdc5q:20,1irizug:20,15vba7b:20,h3w2m5:20,esv3k9:20,1glfwrs:20,pfxccu:21,14syk3z:21,tfrt6x:21,8av8p7:21,16u22u3:21,1swu911:21,e3b8xi:21,1oi63wq:21,kbmd69:21,bmwe0e:21,kyyqpm:21,ekyktk:21,y13e23:21,10g79fh:21,13pwlo3:21,1psvdb2:21,1s19vpz:21,jtcmo5:21,1pud49r:21,zht1xo:22,1ssvy31:22,qkoysf:22,isgqww:22,lqd6e5:22,4uayzo:22,1c7ex2m:22,np2f4f:22,1lrljdi:22,1doz204:22,1gsfuzn:22,1ew0hin:22,1xnr3wc:22,1bbx3x9:22,1a6rp31:22,r7128d:22,1b5izk5:22,1vckvrv:22,1pduysi:22,1ltjtki:23,1v4sy80:23,1ei2k27:23,avw6w:23,r75xht:23,1hh0gbc:23,gvh2ik:23,1gy6hmo:23,3bis94:23,9we7il:23,uaueza:23,1vzrkil:23,1j12zxy:23,n17z0t:23,zew1ul:23,1hekg8:23,1drp2mx:23,3pnnen:24,1pshdkp:24,gs8kly:24,14bbmnu:24,n6zuvp:24,1pprhbh:24,f7quyp:24,3ffrc4:24,13vpabp:24,hdupsy:24,1qp8nps:24,bkhqmx:24,110622u:24,1xtvmkw:24,1y1q3dr:24,1eq4mzi:24,1gb3kk:24,7rd279:24,1e18570:24,10iveqd:25,1tdyoj6:25,1cpapw1:25,14vfpje:25,mkyfn:25,e6xdzn:25,3g3yi8:25,187qx4f:25,1xlu18c:25,btewv3:25,kxhrem:25,1lx8vd6:25,1e7xzs2:25,sdzw4p:25,opmc48:25,qf176t:25,1sgvsir:25,co1fr5:26,h9s11m:26,r5bj7d:26,svodbg:26,108fh4h:26,lfqi02:26,pubqh3:26,1ktwmv5:26,1ma9ren:26,5e3bfd:26,dlwnq0:26,ob0oml:26,l7sx2e:26,y75121:26,1a9e85w:26,16g9um8:26,cyts3i:26,hj8c52:26,lnxrv1:27,164xy61:27,15nvm9:27,13pt53p:27,7ntxp3:27,1t2fhya:27,16hwwbs:27,1xgsdo8:27,636zlz:27,brr9nh:27,12pfynx:27,155z7g6:27,glnp73:27,qb6c7s:27,hp0jf7:27,1ocf9e7:27,vhy187:27,1gj9e7s:27,c05jh9:27,aq8vxy:28,87l5lc:28,hkmwyx:28,z4k0ol:28,1oo1fq2:28,jdsrtk:28,14o2pq9:28,o222xw:28,10ew0ov:28,126hjxu:28,1ka8ql8:28,c7621o:28,1pd6276:28,ocrwb0:28,1t39sg1:28,ln6pq4:28,1iin1y8:28,14tr7ja:28,8g9gg0:28,18w1yf4:29,1v2mks8:29,1gp23mk:29,1uvnshn:29,bi0jda:29,1dbmgmq:29,52pxm8:29,f1fyta:29,w5lm8e:29,1l87v07:29,p4ze9r:29,1gyrdqe:29,oxwk7t:29,4f6vlq:29,1wolump:29,m1n1x7:29,1nillvn:29,hrzgkc:29,1sabnrr:29,1sfvl4i:30,1xpbxri:30,9j1141:30,1t0uiee:30,15rlgro:30,1yi3vy0:30,rgkzsf:30,uq3hds:30,1fr1tlz:30,82pla1:30,f0ruwm:30,1w58jm:30,1pjhf75:30,126kpdt:30,18k9gj9:30,904eyt:30,w1np1m:30,1gvfioz:30,1xgy07j:30,n5ewy1:30,1p6xr2d:0,fhk9z3:0,1rpmilc:0,1inbnrq:0,1rykino:0,x9gtum:0,gyqjk:0,wpoh6m:0,1gh4tp8:0,12uedbt:0,1n5ok7i:0,1xgquj6:0,lxzyka:0,1irn3ba:0,yj4vsu:0,11wee7u:0,g6mngi:0,oeg612:0,mck25a:0,vd5qzz:0,1topflg:0,11ik9no:0,c8joo:0,izrluo:0,1wn13xw:0,1h638dw:0,t70xts:0,uutdjc:0,kfg0tw:0,1lkargn:0,1550kkd:0,kryj4p:0,5iauv2:0,n1o7u4:0,1kx5lim:0,xl3ia0:0,2ui7cu:0,1wx4gx1:0,ihxbl7:0,14s0ytt:0,1276jn:0,14ns5c2:0,1vouax9:0,1xb6d5c:0,yrw91k:0,1esedrq:0,s6snge:0,17zhfib:0,1fqy5bl:0'.split(',').forEach(x=>{const[i,p]=x.split(':');if(p)PACK[i]=+p});
+const packs={};const loadPack=p=>packs[p]||(packs[p]=fetch('audio/p'+p+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete packs[p];throw e}));
+const FRW={'1/2':'one half','1/3':'one third','2/3':'two thirds','1/4':'one quarter','3/4':'three quarters','2/4':'two quarters','1/5':'one fifth','1/6':'one sixth','1/8':'one eighth','2/8':'two eighths','4/8':'four eighths','4/3':'four thirds'};
+const U='(\\d|blank)\\s*';
+function speechText(t){return String(t).replace(/\[\d\]/g,' blank ').replace(/Write > or </g,'Write greater than or less than')
+  .replace(/\b(\d)\/(\d)\b/g,m=>FRW[m]||m.replace('/',' over '))
+  .replace(/\$(\d+)\.(\d\d)\b/g,'$1 dollars and $2 cents').replace(/\$1\b/g,'1 dollar').replace(/\$(\d+)/g,'$1 dollars').replace(/\$\s*blank/g,'blank dollars')
+  .replace(/°C/g,' degrees Celsius')
+  .replace(new RegExp(U+'mm\\b','g'),'$1 millimeters').replace(new RegExp(U+'cm\\b','g'),'$1 centimeters').replace(new RegExp(U+'ml\\b','g'),'$1 milliliters').replace(new RegExp(U+'kg\\b','g'),'$1 kilograms').replace(new RegExp(U+'g\\b','g'),'$1 grams').replace(new RegExp(U+'l\\b','g'),'$1 liters').replace(new RegExp(U+'m\\b','g'),'$1 meters').replace(new RegExp(U+'c\\b','g'),'$1 cents').replace(/\b1 (meter|centimeter|millimeter|kilogram|gram|liter|milliliter|dollar|cent)s\b/g,'1 $1').replace(/\bmm\b/g,'millimeters').replace(/\bcm\b/g,'centimeters').replace(/\bml\b/g,'milliliters').replace(/\bkg\b/g,'kilograms').replace(/ g\./g,' grams.').replace(/ m\./g,' meters.')
+  .replace(/\((mm|cm|m|ml|l|g|kg|c|\$)\)/g,'').replace(/\b(\d+)×/g,'$1 times ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/[−–]/g,' minus ').replace(/\+/g,' plus ').replace(/ = /g,' equals ').replace(/ > /g,' is greater than ').replace(/ < /g,' is less than ').replace(/[<>]/g,' ')
+  .replace(/→/g,', ').replace(/[·↻↺]/g,', ').replace(/\//g,' or ').replace(/\s+/g,' ').replace(/ ,/g,',').trim()}
+const sid=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+let curAudio=null,sayReq=0;
+function stopSpeech(){sayReq++;try{if(curAudio){curAudio.pause();curAudio=null}speechSynthesis.cancel()}catch(e){}}
+const VPREF=[/premium/i,/enhanced/i,/natural/i,/neural/i,/google us english/i,/^(ava|zoe|evan|nathan|allison|susan|samantha)\b/i,/tingting|lilian|yu-shu/i];
+function bestVoice(lang){const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.toLowerCase()));if(!vs.length)return null;for(const r of VPREF){const v=vs.find(x=>r.test(x.name));if(v)return v}return vs.find(v=>v.localService)||vs[0]}
+function sayTTS(text,lang){if(!('speechSynthesis' in window))return;try{const en=lang.startsWith('en');const u=new SpeechSynthesisUtterance(en?speechText(text):text);u.lang=en?'en-US':'zh-CN';u.rate=.95;u.voice=bestVoice(en?'en-US':'zh-CN');speechSynthesis.speak(u)}catch(e){}}
+function say(text,lang='en-US'){
+  stopSpeech();const req=++sayReq;if(lang.startsWith('en')){const id=sid(speechText(text));if(id in PACK){loadPack(PACK[id]).then(o=>{if(req!==sayReq)return;const a=new Audio('data:audio/mpeg;base64,'+o[id]);curAudio=a;return a.play()}).catch(()=>{if(req===sayReq)sayTTS(text,'en-US')});return}}
+  sayTTS(text,lang)}
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="#0d4a9e" stroke-width="2.5"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6"/></svg>';
+const spk=(t,l='en-US')=>`<span class="spk" role="button" tabindex="0" data-say="${t.replace(/"/g,'&quot;')}" data-lang="${l}" aria-label="Listen">${SPK}</span>`;
+document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){e.stopPropagation();say(s.dataset.say,s.dataset.lang)}},true);
+
+/* ---------- mascot ---------- */
+const BOT=`<svg viewBox="0 0 120 130"><ellipse cx="60" cy="124" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><line x1="60" y1="22" x2="60" y2="8" stroke="#1b2440" stroke-width="4"/><path d="M60 0l3.5 7 7.5.8-5.6 5 1.6 7.4L60 16.4l-7 3.8 1.6-7.4-5.6-5 7.5-.8z" fill="#ffc21f" stroke="#c98a00"/><rect x="38" y="104" width="14" height="18" rx="6" fill="#d94338"/><rect x="68" y="104" width="14" height="18" rx="6" fill="#d94338"/><circle cx="60" cy="66" r="46" fill="#ff5a4e"/><path d="M60 20a46 46 0 0 0-46 46h92A46 46 0 0 0 60 20z" fill="#ff7468"/><ellipse cx="60" cy="88" rx="26" ry="16" fill="#ffd3cf"/><g class="blink"><circle cx="43" cy="58" r="12" fill="#fff"/><circle cx="77" cy="58" r="12" fill="#fff"/><circle cx="45" cy="60" r="6" fill="#1b2440"/><circle cx="79" cy="60" r="6" fill="#1b2440"/><circle cx="47" cy="57" r="2" fill="#fff"/><circle cx="81" cy="57" r="2" fill="#fff"/></g><circle cx="30" cy="74" r="6" fill="#ffb0a8"/><circle cx="90" cy="74" r="6" fill="#ffb0a8"/><path d="M50 80q10 9 20 0" stroke="#1b2440" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const STAR=(c='#ffc21f')=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="${c}" stroke="#c98a00" stroke-width="1"/></svg>`;
+const LOCK='<svg viewBox="0 0 24 24" class="badge"><circle cx="12" cy="12" r="12" fill="#1b2440"/><rect x="7" y="11" width="10" height="7" rx="1.5" fill="#fff"/><path d="M9 11V9a3 3 0 016 0v2" stroke="#fff" stroke-width="2" fill="none"/></svg>';
+
+/* ---------- scene helpers ---------- */
+function hsq(host){const g=document.createElement('div');g.className='hsq';g.innerHTML=Array.from({length:100},(_,i)=>`<b data-n="${i+1}">${i+1}</b>`).join('');host.append(g);return g}
+function pvScene(n,en){return async st=>{
+  const [h,t,o]=String(n).padStart(3,'0').split('').map(Number);
+  st.innerHTML=`<div class="big num" id="pvn">${n}</div><div class="pv">${[['H','Hundreds','百位'],['T','Tens','十位'],['O','Ones','个位']].map(([k,a,b])=>`<div class="col"><h4>${a}<small>${b}</small></h4><div class="bx" id="b${k}"></div><div class="dg" id="d${k}">?</div></div>`).join('')}</div><div class="eq" id="eq"></div>`;
+  await sleep(700);
+  for(const [k,c,cls] of [['H',h,'flat'],['T',t,'rod'],['O',o,'one']]){
+    for(let i=0;i<c;i++){$('#b'+k,st).insertAdjacentHTML('beforeend',`<i class="${cls}"></i>`);sfx.pop();await sleep(260)}
+    const d=$('#d'+k,st);d.textContent=c;d.classList.add('pop');await sleep(600)}
+  $('#eq',st).textContent=`${n} = ${h*100} + ${t*10} + ${o}`;
+}}
+function nline(host,lo,hi){
+  const w=document.createElement('div');w.className='nl';const x=v=>((v-lo)/(hi-lo)*100)+'%';
+  let h='<div class="ln"></div>';
+  for(let v=lo;v<=hi;v++){const ten=v%10===0;h+=`<div class="tk ${ten?'':'s'}" style="left:${x(v)}"></div>`;if(ten)h+=`<div class="tl" style="left:${x(v)}">${v}</div><div class="mag" data-m="${v}" style="left:${x(v)}"></div>`}
+  h+='<div class="ball"></div>';w.innerHTML=h;host.append(w);
+  const b=$('.ball',w);
+  return{async roll(v){
+    w.querySelectorAll('.mag').forEach(m=>m.classList.remove('on'));
+    b.style.transition='none';b.style.left=x(v);b.textContent=v;b.offsetWidth;b.style.transition='';
+    await sleep(900);const r=Math.round(v/10)*10;b.style.left=x(r);sfx.pop();await sleep(1100);
+    const m=w.querySelector(`[data-m="${r}"]`);if(m)m.classList.add('on');return r}};
+}
+const tallyHTML=n=>{let h='';for(let g=0;g<Math.ceil(n/5);g++){const c=Math.min(5,n-g*5);h+=`<span class="g">${'<i></i>'.repeat(Math.min(c,4))}${c===5?'<s></s>':''}</span>`}return `<span class="tal">${h}</span>`};
+const COLS=['#ff5a4e','#3b82f6','#22b26a','#ffb020','#7a5cff','#ff6b9a'];
+
+/* ---------- the 7 days ---------- */
+const DAYS=[
+{title:'Number Maze Agent',zh:'百格板跳格 + 1,000 以内大数',
+ keys:[['hundred square','百格板'],['hundreds','百位'],['tens','十位'],['ones','个位']],
+ story:['Agent Yuanyuan! The Number Maze has a secret elevator. Right is plus 1, left is minus 1, down is plus 10, up is minus 10. Learn its moves to find hidden numbers!','沅沅特工！数字迷宫里有一部秘密电梯：往右 +1，往左 −1，往下 +10，往上 −10。学会它，找出隐藏的数字！'],
+ fix:{tag:'Year 2 Exam Fix · Q1 · 100 Square Elevator',scenes:[
+  {en:'This is the Number Elevator. Right is +1, left is −1. Down is +10, up is −10. Watch, then you drive!',zh:'数字电梯：右 +1，左 −1，下 +10，上 −10。先看，再轮到你来开！',run:async st=>{
+    st.innerHTML=`<div class="row2"><div id="hw" style="width:min(100%,360px)"></div><div class="side"><div class="big" id="ro">45</div><div class="eq" id="eq">Start at 45</div><div class="pad"><button data-k="u">↑ −10</button><button data-k="l">← −1</button><button data-k="r">→ +1</button><button data-k="d">↓ +10</button></div></div></div>`;
+    const g=hsq($('#hw',st));let cur=45;
+    const mark=n=>{g.querySelectorAll('.on').forEach(e=>{e.classList.remove('on');e.classList.add('trail')});g.querySelector(`[data-n="${n}"]`).classList.add('on')};
+    const M={r:[1,'right',n=>n%10!==0],l:[-1,'left',n=>n%10!==1],d:[10,'down',n=>n<=90],u:[-10,'up',n=>n>10]};
+    const go=k=>{const[dv,nm,ok]=M[k];if(!ok(cur)){$('#eq',st).textContent='Oops, the wall! 撞墙啦';sfx.no();return}const nx=cur+dv;$('#eq',st).textContent=`${cur} ${nm} → ${nx} (${dv>0?'+':'−'}${Math.abs(dv)})`;cur=nx;$('#ro',st).textContent=cur;$('#ro',st).classList.remove('pop');$('#ro',st).offsetWidth;$('#ro',st).classList.add('pop');mark(cur);sfx.pop()};
+    st.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));
+    mark(cur);await sleep(1000);for(const k of ['r','l','d','u']){go(k);await sleep(1500)}
+    $('#eq',st).textContent='Your turn! 轮到你啦';
+  }},
+  {en:'Exam Q1: the middle is 89. Move left 1 → 88. Then move up 1 → 78. The top-left box is 78!',zh:'考试第1题：中间是89。往左一格得88，再往上一格得78。左上角就是78！',run:async st=>{
+    const v=[78,79,80,88,89,90,98,99,100];
+    st.innerHTML=`<div class="win3">${v.map((n,i)=>`<b data-i="${i}" class="${i===0?'q':''}">${i===4||i===8?n:i===0?'?':''}</b>`).join('')}</div><div class="eq" id="eq">Middle 89, bottom-right 100</div>`;
+    const c=i=>st.querySelector(`[data-i="${i}"]`);
+    await sleep(1400);c(4).classList.add('on');await sleep(900);
+    $('#eq',st).textContent='89 ← left (−1) = 88';c(4).classList.remove('on');c(3).textContent=88;c(3).classList.add('on','pop');sfx.pop();await sleep(1600);
+    $('#eq',st).textContent='88 ↑ up (−10) = 78';c(3).classList.remove('on');c(0).textContent=78;c(0).classList.add('on','pop');sfx.ok();await sleep(1600);
+    $('#eq',st).textContent='Fill the rest! 全部填满';for(const i of [1,2,5,6,7]){c(i).textContent=v[i];c(i).classList.add('pop');sfx.pop();await sleep(350)}
+  }}],
+  qs:[{t:'On a 100 square, the middle of a 3×3 box is 45. Top-left = [0]  Bottom-right = [1]',zh:'百格板上 3×3 方框中间是 45，左上角和右下角是多少？',a:[34,56],h:['Top-left: left 1 (−1), then up 1 (−10). Bottom-right: right 1 (+1), then down 1 (+10).','左上：先往左(−1)再往上(−10)；右下：先往右(+1)再往下(+10)。']}]},
+ learn:{tag:'Year 3 Preview · Unit 1.1 · p.10',scenes:[
+  {en:'Stack ten strips of 100. Ten hundreds make one thousand!',zh:'叠起 10 条“100”，10 个一百就是 1,000！',run:async st=>{
+    st.innerHTML=`<div class="row2"><div class="stk" id="sk"></div><div class="side"><div class="big" id="ro">0</div><div class="eq" id="eq">hundreds: 0</div></div></div>`;
+    await sleep(600);for(let i=1;i<=10;i++){$('#sk',st).insertAdjacentHTML('beforeend','<div class="strip">100</div>');$('#ro',st).textContent=fmt(i*100);$('#eq',st).textContent=`hundreds: ${i}`;sfx.pop();await sleep(550)}
+    $('#ro',st).classList.add('pop');$('#eq',st).textContent='10 hundreds = 1,000';sfx.ok();
+  }},
+  {en:'365 has 3 hundreds, 6 tens and 5 ones. So 365 = 300 + 60 + 5.',zh:'365 有 3 个百、6 个十和 5 个一：365 = 300 + 60 + 5。',run:pvScene(365)},
+  {en:'Body Code! Left hand shows the hundreds. Right hand shows the tens. Stomp your feet for the ones. Tap New number and play!',zh:'身体密码！左手比百位，右手比十位，跺脚数个位。点 New number 开始玩！',run:async st=>{
+    const draw=()=>{const n=100+Math.floor(Math.random()*900),[h,t,o]=String(n).split('');st.innerHTML=`<div class="big">${n}</div><div class="bodyc"><div>Left hand<br><small>左手 · 百位</small><b class="cH" style="background:none;color:#3b82f6">${h}</b></div><div>Right hand<br><small>右手 · 十位</small><b style="color:#22b26a">${t}</b></div><div>Stomp!<br><small>跺脚 · 个位</small><b style="color:#ff5a4e">${o}</b></div></div><button class="go" id="nn">New number 换一个</button>`;$('#nn',st).onclick=()=>{sfx.pop();draw();say(String(n))}};
+    draw();
+  }}]},
+ ch:[{t:'On a 100 square, start at 56.  Move down 1 square → [0]  Then move right 1 square → [1]',zh:'从 56 往下 1 格，再往右 1 格。',a:[66,67],h:['Down is +10. Right is +1.','往下 +10，往右 +1。']},
+     {t:'In 482, there are [0] hundreds, [1] tens and [2] ones.',zh:'482 里有几个百、几个十、几个一？',a:[4,8,2],h:['Read the digits from left to right: hundreds, tens, ones.','从左往右读：百位、十位、个位。']},
+     {t:'Use the digits 3, 7, 1. Largest 3-digit number: [0]  Smallest: [1]',zh:'用 3、7、1 组成最大和最小的三位数。',a:[731,137],h:['Largest: put the biggest digit in the hundreds place. Smallest: put the smallest digit first.','最大：最大的数字放百位；最小：最小的数字放百位。']}],
+ teach:['Be the teacher! Say a 3-digit number and ask your grown-up to show it with Body Code. Then give them an elevator puzzle: "Start at 37, go down 2. Where are you?"','当小老师！说一个三位数，让爸爸妈妈用身体密码表示；再出一道电梯题：“从37往下走2格，到哪里？”']},
+
+{title:'Number Magnets & "Not" Detective',zh:'四舍五入与拆分比较',
+ keys:[['round to the nearest 10','凑整到十位'],['does not','不是'],['partition','拆分']],
+ story:['The number magnets are switched on! Every number rolls to its nearest ten. But watch out for the sneaky words does not!','数字磁铁开动啦！每个数都会滚向最近的整十。小心狡猾的 “does not”（不是）！'],
+ fix:{tag:'Year 2 Exam Fix · Q8 · Rounding & "does not"',scenes:[
+  {en:'Numbers ending in 1 to 4 roll back. Numbers ending in 5 to 9 roll forward to the next ten.',zh:'个位是 1–4 往回滚，个位是 5–9 往前滚到下一个整十。',run:async st=>{
+    st.innerHTML='<div id="nlh" style="width:100%;display:flex;justify-content:center"></div><div class="eq" id="eq"></div>';const L=nline($('#nlh',st),70,100);
+    for(const v of [72,87,85,94]){const o=v%10;$('#eq',st).textContent=`${v}: ones digit ${o} → ${o<5?'roll back':'roll forward'}`;const r=await L.roll(v);$('#eq',st).textContent=`${v} rounds to ${r}`;await sleep(1300)}
+  }},
+  {en:'Exam Q8: circle does not in red! 87, 89, 92, 94 and 85 all round to 90. Only 79 does NOT. It rounds to 80.',zh:'考试第8题：用红笔圈出 “does not”！87、89、92、94、85 都变成 90，只有 79 不是，它变成 80。',run:async st=>{
+    const v=[87,89,92,94,85,79];
+    st.innerHTML=`<div class="eq">Which number <span id="dn">does not</span> round to 90?</div><div class="cards">${v.map(n=>`<div class="ncard" data-n="${n}">${n}<small></small></div>`).join('')}</div>`;
+    await sleep(1200);$('#dn',st).classList.add('circ');sfx.pop();await sleep(1200);
+    for(const n of v){const c=st.querySelector(`[data-n="${n}"]`),r=Math.round(n/10)*10;c.classList.add('cur');await sleep(700);c.classList.remove('cur');c.classList.add(r===90?'yes':'no');$('small',c).textContent='→ '+r;
+      if(r!==90){c.insertAdjacentHTML('beforeend','<div class="stamp">NOT 90!</div>');sfx.ok()}else sfx.pop();await sleep(700)}
+  }}],
+  qs:[{t:'Which number does NOT round to 50? [0]',zh:'哪个数四舍五入后“不是”50？',a:[{o:[47,52,44,54,49],a:44}],h:['Roll each one. 44 ends in 4, so it rolls back to 40.','一个个滚：44 个位是 4，往回滚到 40。']}]},
+ learn:{tag:'Year 3 Preview · Unit 1.2–1.3 · p.14',scenes:[
+  {en:'Partition means break it apart by place value. 536 = 500 + 30 + 6.',zh:'拆分就是按数位拆开：536 = 500 + 30 + 6。',run:async st=>{
+    st.innerHTML='<div class="big" id="bn"><span>5</span><span>3</span><span>6</span></div><div class="part" id="pt"></div>';
+    await sleep(900);const sp=st.querySelectorAll('#bn span'),vals=[[500,'cH'],[30,'cT'],[6,'cO']];
+    for(let i=0;i<3;i++){sp[i].style.color=['#3b82f6','#22b26a','#ff5a4e'][i];sp[i].classList.add('pop');if(i)$('#pt',st).insertAdjacentHTML('beforeend','<span class="plus">+</span>');$('#pt',st).insertAdjacentHTML('beforeend',`<span class="chip ${vals[i][1]}">${vals[i][0]}</span>`);sfx.pop();await sleep(1100)}
+  }},
+  {en:'Big numbers round the same way: look at the ones. 364 rolls back to 360. 367 rolls forward to 370.',zh:'三位数也一样，看个位：364 往回滚到 360，367 往前滚到 370。',run:async st=>{
+    st.innerHTML='<div id="nlh" style="width:100%;display:flex;justify-content:center"></div><div class="eq" id="eq"></div>';const L=nline($('#nlh',st),350,380);
+    for(const v of [364,367,355]){$('#eq',st).textContent=`${v}: ones digit ${v%10}`;const r=await L.roll(v);$('#eq',st).textContent=`${v} → ${r}`;await sleep(1300)}
+  }}],
+  qs:[{t:'Partition 847 = [0] + [1] + [2]',zh:'把 847 拆开。',a:[800,40,7],h:['Hundreds, then tens, then ones.','先百，再十，再个。']}]},
+ ch:[{t:'Which number does NOT round to 60? [0]',zh:'哪个数四舍五入后“不是”60？',a:[{o:[58,63,52,61,55],a:52}],h:['52 ends in 2, so it rolls back to 50.','52 个位是 2，往回滚到 50。']},
+     {t:'Partition: 729 = [0] + [1] + [2]',zh:'把 729 按数位拆开。',a:[700,20,9],h:['7 hundreds, 2 tens, 9 ones.','7 个百、2 个十、9 个一。']},
+     {t:'459 [0] 495     Round 248 to the nearest 10: [1]',zh:'比大小；把 248 凑整到十位。',a:[{o:['<','>'],a:'<'},250],h:['Hundreds are the same, so compare tens: 5 tens is less than 9 tens. 248 ends in 8, so roll forward.','百位一样就比十位：5 个十比 9 个十小。248 个位是 8，往前滚。']}],
+ teach:['Set a "does not" trap! Write 5 numbers for your grown-up. Only ONE must NOT round to the same ten. Can they find it?','设一个 “does not” 陷阱！给爸爸妈妈写 5 个数，只有一个四舍五入后不同，看他们能不能找到！']},
+
+{title:'Time Jumper',zh:'日期推算 + 三位数加法',
+ keys:[['two weeks','两周 = 14 天'],['add','加'],['total','总数']],
+ story:['Hop into the Time Machine! Every 7 days, the weekday comes back again. Then we build big sums with hundreds, tens and ones.','坐上时光机！每过 7 天，星期几会回到原来那天。然后用百、十、个来拼大加法。'],
+ fix:{tag:'Year 2 Exam Fix · Q7 · Two weeks later',scenes:[
+  {en:'Exam Q7: every 7 days we land on the same weekday. Two weeks is 7 + 7 = 14 days. Wednesday 8th August → Wednesday 22nd August!',zh:'考试第7题：每过 7 天星期几不变。两周 = 7 + 7 = 14 天。8月8日星期三 → 8月22日星期三！',run:async st=>{
+    const hd=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let h=hd.map(d=>`<b class="h">${d}</b>`).join('')+'<b class="e"></b><b class="e"></b>';
+    for(let d=1;d<=31;d++)h+=`<b data-d="${d}" class="${(d+1)%7===2?'wed':''}">${d}</b>`;
+    st.innerHTML=`<div class="eq">August 八月</div><div class="cal">${h}</div><div class="eq" id="eq"></div>`;
+    const c=d=>st.querySelector(`[data-d="${d}"]`);
+    await sleep(1000);c(8).classList.add('on');$('#eq',st).textContent='Wednesday 8th';sfx.pop();await sleep(1500);
+    c(15).classList.add('on');$('#eq',st).textContent='8 + 7 = 15 → still Wednesday!';sfx.pop();await sleep(1800);
+    c(22).classList.add('on');$('#eq',st).textContent='15 + 7 = 22 → Wednesday 22nd!';sfx.ok();await sleep(1600);
+    $('#eq',st).textContent='8 + 14 = 22';
+  }}],
+  qs:[{t:'Today is Friday 3rd. One week later is Friday [0]. Two weeks later is Friday [1].',zh:'今天是 3 号星期五。一周后和两周后是几号？',a:[10,17],h:['One week: add 7. Two weeks: add 14.','一周加 7，两周加 14。']}]},
+ learn:{tag:'Year 3 Preview · Unit 3.1 · p.36',scenes:[
+  {en:'Add by partitioning: hundreds with hundreds, tens with tens, ones with ones. 231 + 145 = 376.',zh:'拆分相加：百加百，十加十，个加个。231 + 145 = 376。',run:async st=>{
+    st.innerHTML=`<div class="part" id="p1"></div><div class="part" id="p2"></div><div class="part" id="p3"></div><div class="eq" id="eq"></div>`;
+    const row=async(id,lab,arr)=>{$(id,st).innerHTML=`<span class="plus" style="width:70px;text-align:right">${lab}</span>`;for(let i=0;i<3;i++){if(i)$(id,st).insertAdjacentHTML('beforeend','<span class="plus">+</span>');$(id,st).insertAdjacentHTML('beforeend',`<span class="chip ${['cH','cT','cO'][i]}" style="font-size:24px">${arr[i]}</span>`);sfx.pop();await sleep(500)}};
+    await sleep(600);await row('#p1','231 =',[200,30,1]);await sleep(500);await row('#p2','145 =',[100,40,5]);await sleep(900);await row('#p3','=',[300,70,6]);await sleep(800);
+    $('#eq',st).textContent='231 + 145 = 376';sfx.ok();
+  }},
+  {en:'Column addition: 7 + 6 = 13. Write 3 and carry 1 ten to the tens column! 247 + 136 = 383.',zh:'竖式加法：7 + 6 = 13，写 3，向十位进 1！247 + 136 = 383。',run:colScene(247,136,'+')}]},
+ ch:[{t:'Today is Monday, 5th October. In two weeks\' time, it will be [0], [1] October.',zh:'10月5日星期一，两周后是星期几、几号？',a:[{o:['Monday','Wednesday','Friday','Sunday'],a:'Monday'},19],h:['Two weeks = 14 days, and the weekday stays the same. 5 + 14 = ?','两周 = 14 天，星期几不变。5 + 14 = ?']},
+     {t:'Add: 342 + 215 = [0]',zh:'三位数加法。',a:[557],h:['Hundreds 3 + 2, tens 4 + 1, ones 2 + 5.','百位 3+2，十位 4+1，个位 2+5。']},
+     {t:'Add with regrouping: 158 + 224 = [0]',zh:'进位加法。',a:[382],h:['Ones: 8 + 4 = 12. Write 2, carry 1 ten.','个位 8+4=12，写 2，进 1。']}],
+ teach:['Ask your grown-up: "If today is Friday, what day is it in two weeks?" Make them explain WHY. Then give them a carry sum like 165 + 127.','问爸爸妈妈：“如果今天星期五，两周后星期几？”让他们说出理由！再出一道进位题，比如 165 + 127。']},
+
+{title:'Graph Magnifier',zh:'看条形图找差 + 三位数减法',
+ keys:[['difference','差 = 大减小'],['most common','最多'],['least common','最少'],['subtract','减']],
+ story:['Grab your magnifier! Read every bar, find the biggest and the smallest, and catch the difference.','拿起放大镜！读懂每根柱子，找出最大和最小，抓住它们的“差”。'],
+ fix:{tag:'Year 2 Exam Fix · Q10 · Block graph & difference',scenes:[
+  {en:'Exam Q10: label the top of every bar first. Difference means biggest minus smallest: 6 − 1 = 5.',zh:'考试第10题：先给每根柱子标数字。看到 difference 就用最大减最小：6 − 1 = 5。',run:async st=>{
+    const D=[['walk',6],['car',5],['scooter',4],['bike',3],['bus',2],['train',1]];
+    st.innerHTML=`<div class="eq">How we get to school 我们怎么上学</div><div class="bars">${D.map(([n,v],i)=>`<div class="bar"><div class="v" id="v${i}">${v}</div><div class="b" id="b${i}" style="background:${COLS[i]}"></div></div>`).join('')}</div><div class="blab">${D.map(([n])=>`<span>${n}</span>`).join('')}</div><div class="eq" id="eq"></div>`;
+    await sleep(500);for(let i=0;i<6;i++){$('#b'+i,st).style.height=(D[i][1]/6*100)+'%';sfx.pop();await sleep(350)}
+    await sleep(700);$('#eq',st).textContent='Label the tops! 标出顶部数字';for(let i=0;i<6;i++){$('#v'+i,st).classList.add('on');await sleep(300)}
+    await sleep(1200);$('#eq',st).textContent='Biggest: walk 6 · Smallest: train 1';await sleep(1600);
+    $('#b0',st).insertAdjacentHTML('beforeend','<div class="ex" style="height:0"></div>');await sleep(50);$('#b0 .ex',st).style.height=(5/6*100)+'%';
+    $('#eq',st).textContent='difference = 6 − 1 = 5';sfx.ok();
+  }}],
+  qs:[{t:'From the graph: the difference between car (5) and bus (2) is [0]. The most common way to school is [1].',zh:'汽车和公交车相差多少？最多人选哪种方式？',a:[3,{o:['walk','car','bike','train'],a:'walk'}],h:['Difference: 5 − 2. Most common = the tallest bar.','差：5 − 2。最多 = 最高的柱子。']}]},
+ learn:{tag:'Year 3 Preview · Unit 2.1 p.24 & 3.2 p.42',scenes:[
+  {en:'Tally marks: draw four lines, then the fifth line slashes across. That bundle is 5!',zh:'计数符号：先画四竖，第五笔斜着划过去，一捆就是 5！',run:async st=>{
+    st.innerHTML='<div id="tl"></div><div class="big" id="ro">0</div>';
+    await sleep(600);for(let n=1;n<=7;n++){$('#tl',st).innerHTML=tallyHTML(n);$('#ro',st).textContent=n;sfx.pop();await sleep(n===5?1500:700)}
+  }},
+  {en:'Column subtraction: start with the ones. 6 − 2 = 4, then 7 − 5 = 2, then 4 − 1 = 3. The answer is 324.',zh:'竖式减法：从个位开始。6−2=4，7−5=2，4−1=3，答案 324。',run:colScene(476,152,'−')}]},
+ ch:[{t:'The highest score is 98 and the lowest is 73. The difference is [0].',zh:'最高分 98，最低分 73，相差多少？',a:[25],h:['Difference = biggest − smallest: 98 − 73.','差 = 最大 − 最小：98 − 73。']},
+     {t:'Draw tally marks to show the number 8: [0]',zh:'用计数符号画出 8。',a:[{tally:8}],h:['One bundle of 5, then 3 more lines.','一捆 5，再加 3 竖。']},
+     {t:'Subtract: 568 − 234 = [0]',zh:'三位数减法。',a:[334],h:['Ones 8 − 4, tens 6 − 3, hundreds 5 − 2.','个位 8−4，十位 6−3，百位 5−2。']}],
+ teach:['Make a tally chart of 3 kinds of snacks or toys at home. Ask your grown-up: "What is the difference between the most and the least?"','给家里 3 种零食或玩具做计数表，问爸爸妈妈：“最多和最少相差多少？”']},
+
+{title:'Rewind Detective',zh:'逆运算填缺 + 凑整补数',
+ keys:[['inverse','逆运算 / 倒带'],['missing number','缺数'],['complement','补数']],
+ story:['Press Rewind! Adding and subtracting undo each other. A detective uses rewind to find missing numbers.','按下倒带键！加法和减法会互相“撤销”。小侦探用倒带找出缺失的数字。'],
+ fix:{tag:'Year 2 Exam Fix · Q11–12 · Inverse & missing digits',scenes:[
+  {en:'Adding and subtracting undo each other. 45 + 23 = 68, so rewind: 68 − 23 = 45!',zh:'加法和减法互相撤销：45 + 23 = 68，倒带回去：68 − 23 = 45！',run:async st=>{
+    st.innerHTML=`<div class="tape"><span class="box">45</span><span class="arr" id="a1">+23 ▶</span><span class="box" id="r1">?</span></div><div class="tape"><span class="box" id="s2" style="opacity:.2">68</span><span class="arr bk" id="a2">◀◀ −23</span><span class="box" id="r2" style="opacity:.2">45</span></div><div class="eq" id="eq"></div>`;
+    await sleep(900);$('#a1',st).classList.add('on');await sleep(800);$('#r1',st).textContent=68;$('#r1',st).classList.add('pop');sfx.pop();$('#eq',st).textContent='45 + 23 = 68';await sleep(1800);
+    $('#eq',st).textContent='Rewind! 倒带！';$('#s2',st).style.opacity=1;await sleep(700);$('#a2',st).classList.add('on');await sleep(800);$('#r2',st).style.opacity=1;$('#r2',st).classList.add('pop');sfx.ok();$('#eq',st).textContent='68 − 23 = 45';
+  }},
+  {en:'Exam Q12. Box plus 5, add 32, makes 97. Look at the tens: 9 − 3 = 6. Then 87 − 3 box = 52. Look at the ones: 7 − 2 = 5.',zh:'考试第12题：[ ]5 + 32 = 97，看十位：9 − 3 = 6。87 − 3[ ] = 52，看个位：7 − 2 = 5。',run:async st=>{
+    const show=(a,b,op,c,qi)=>`<div class="colc" style="grid-template-columns:40px repeat(2,52px)"><div></div>${a.map((d,i)=>`<div id="x${i}" class="${qi[0]===i?'q':''}">${d}</div>`).join('')}<div>${op}</div>${b.map((d,i)=>`<div id="y${i}" class="${qi[1]===i?'q':''}">${d}</div>`).join('')}<div class="rule"></div><div></div>${c.map((d,i)=>`<div id="z${i}">${d}</div>`).join('')}</div><div class="eq" id="eq"></div>`;
+    st.innerHTML=show(['?',5],[3,2],'+',[9,7],[0,-1]);await sleep(1200);
+    ['x0','y0','z0'].forEach(i=>$('#'+i,st).classList.add('hl'));$('#eq',st).textContent='tens: ? + 3 = 9';await sleep(1700);
+    $('#eq',st).textContent='rewind: 9 − 3 = 6';await sleep(1300);$('#x0',st).textContent=6;$('#x0',st).classList.add('pop');sfx.ok();await sleep(2000);
+    st.innerHTML=show([8,7],[3,'?'],'−',[5,2],[-1,1]);await sleep(1200);
+    ['x1','y1','z1'].forEach(i=>$('#'+i,st).classList.add('hl'));$('#eq',st).textContent='ones: 7 − ? = 2';await sleep(1700);
+    $('#eq',st).textContent='so ? = 7 − 2 = 5';await sleep(1300);$('#y1',st).textContent=5;$('#y1',st).classList.add('pop');sfx.ok();
+  }}],
+  qs:[{t:'Find the missing digit: [0]4 + 25 = 79',zh:'找出缺失的数字：[ ]4 + 25 = 79',a:[5],h:['Tens: ? + 2 = 7. Rewind: 7 − 2.','十位：? + 2 = 7，倒带：7 − 2。']}]},
+ learn:{tag:'Year 3 Preview · Unit 9.3 · p.143',scenes:[
+  {en:'Complements are number best friends that make 100 or 1,000. 30 + 70 = 100. 400 + 600 = 1,000. Slide to find more pairs!',zh:'补数是一对好朋友，合起来是 100 或 1,000：30 + 70 = 100，400 + 600 = 1,000。拖动滑块找更多好朋友！',run:async st=>{
+    let T=100,a=30;
+    st.innerHTML=`<div class="seg"><button data-t="100" class="on">make 100</button><button data-t="1000">make 1,000</button></div><div class="cbar"><div id="ca" style="background:#3b82f6"></div><div id="cb" style="background:var(--coral)"></div></div><input type="range" class="sl" id="sl" min="0" max="100" step="10" value="30" aria-label="first part"><div class="eq" id="eq"></div>`;
+    const draw=()=>{const b=T-a;$('#ca',st).style.width=(a/T*100)+'%';$('#cb',st).style.width=(b/T*100)+'%';$('#ca',st).textContent=a?fmt(a):'';$('#cb',st).textContent=b?fmt(b):'';$('#eq',st).textContent=`${fmt(a)} + ${fmt(b)} = ${fmt(T)}`};
+    const setT=t=>{T=t;const s=$('#sl',st);s.max=t;s.step=t/10;a=Math.min(a,t);st.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',+x.dataset.t===t));};
+    st.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{setT(+x.dataset.t);a=T*.3;$('#sl',st).value=a;draw();sfx.pop()});
+    $('#sl',st).oninput=e=>{a=+e.target.value;draw();sfx.pop()};
+    draw();await sleep(2600);setT(1000);a=400;$('#sl',st).value=400;draw();sfx.ok();
+  }}]},
+ ch:[{t:'Write a subtraction inverse for 45 + 23 = 68:  [0] − [1] = [2]',zh:'为 45 + 23 = 68 写一个减法逆运算。',a:[68,23,45],check:v=>+v[0]===68&&((+v[1]===23&&+v[2]===45)||(+v[1]===45&&+v[2]===23)),h:['Start with the total 68, then take away one of the parts.','从总数 68 开始，减去其中一个部分。']},
+     {t:'Missing digits:  4[0] + 23 = 69     78 − [1]2 = 36',zh:'找出缺失的数字。',a:[6,4],h:['First: ones ? + 3 = 9. Second: tens 7 − ? = 3.','第一题看个位 ?+3=9；第二题看十位 7−?=3。']},
+     {t:'Complements:  60 + [0] = 100     400 + [1] = 1000',zh:'凑整补数。',a:[40,600],h:['6 tens + 4 tens = 10 tens. 4 hundreds + 6 hundreds = 10 hundreds.','6 个十 + 4 个十 = 10 个十；4 个百 + 6 个百 = 10 个百。']}],
+ teach:['Write a sum with a missing digit for your grown-up, like 5[ ] + 21 = 77. When they answer, YOU check it with rewind!','给爸爸妈妈出一道缺数字的题，比如 5[ ] + 21 = 77。他们答完，由你用“倒带”来检查！']},
+
+{title:'Ruler Mechanic',zh:'尺子起点陷阱 + 长度单位',
+ keys:[['length','长度'],['centimetres (cm)','厘米'],['metres (m)','米'],['millimetres (mm)','毫米']],
+ story:['Oh no, the ruler is broken! When something does not start at 0, the Ruler Mechanic knows the trick: end minus start.','糟糕，尺子坏了！物体不从 0 开始时，尺子修理师有妙招：终点 − 起点。'],
+ fix:{tag:'Year 2 Exam Fix · Q3 · Ruler not starting at 0',scenes:[
+  {en:'Exam Q3: the eraser starts at 3 cm and ends at 7 cm. Count the jumps: 1, 2, 3, 4. End − start: 7 − 3 = 4 cm.',zh:'考试第3题：橡皮从 3 cm 到 7 cm。数跳格：1、2、3、4。终点 − 起点：7 − 3 = 4 cm。',run:async st=>{
+    const P=v=>(3+v*9.4)+'%';let h='';
+    for(let v=0;v<=10;v+=.5)h+=`<div class="t" style="left:${P(v)};height:${v%1?14:28}px"></div>`+(v%1?'':`<div class="n" style="left:${P(v)}">${v}</div>`);
+    st.innerHTML=`<div class="ruler" id="ru">${h}<div class="eras" id="er" style="left:${P(-2)};width:${4*9.4}%;opacity:0">eraser</div></div><div class="eq" id="eq">cm</div>`;
+    await sleep(700);$('#er',st).style.opacity=1;$('#er',st).style.left=P(3);await sleep(1400);
+    $('#eq',st).textContent='start 3 · end 7';await sleep(1300);
+    for(let i=0;i<4;i++){$('#ru',st).insertAdjacentHTML('beforeend',`<div class="jump" style="left:${P(3+i)};width:${9.4}%"><span>${i+1}</span></div>`);sfx.pop();await sleep(650)}
+    $('#eq',st).textContent='7 − 3 = 4 cm';sfx.ok();
+  }}],
+  qs:[{t:'A crayon starts at 2 cm and ends at 9 cm. Its length is [0] cm.',zh:'蜡笔从 2 cm 到 9 cm，有多长？',a:[7],h:['End − start: 9 − 2.','终点 − 起点：9 − 2。']}]},
+ learn:{tag:'Year 3 Preview · Unit 6.1 · p.89',scenes:[
+  {en:'Zoom in! One centimetre is made of 10 tiny millimetres. 10 mm = 1 cm.',zh:'放大看！1 厘米里有 10 个小小的毫米：10 mm = 1 cm。',run:async st=>{
+    st.innerHTML='<div class="eq">1 cm, zoomed in 放大的 1 厘米</div><div class="zoom" id="z"></div><div class="big" id="ro">0 mm</div>';
+    await sleep(800);for(let i=1;i<=10;i++){$('#z',st).insertAdjacentHTML('beforeend',`<div>${i}</div>`);$('#ro',st).textContent=i+' mm';sfx.pop();await sleep(420)}
+    $('#ro',st).textContent='10 mm = 1 cm';$('#ro',st).classList.add('pop');sfx.ok();
+  }},
+  {en:'Now zoom out! 100 centimetres make 1 metre. That is about as tall as a big step from the floor to your tummy.',zh:'再缩小看！100 厘米是 1 米，大约是从地面到你肚子的高度。',run:async st=>{
+    st.innerHTML='<div class="eq">1 metre stick 一米尺</div><div class="zoom" id="z"></div><div class="big" id="ro">0 cm</div>';
+    await sleep(800);for(let i=1;i<=10;i++){$('#z',st).insertAdjacentHTML('beforeend',`<div>${i*10}</div>`);$('#ro',st).textContent=i*10+' cm';sfx.pop();await sleep(420)}
+    $('#ro',st).textContent='100 cm = 1 m';$('#ro',st).classList.add('pop');sfx.ok();
+  }}],
+  qs:[{t:'A ladybird is about 8 [0] long.     A car is about 4 [1] long.',zh:'选合适的单位：瓢虫约 8？；汽车约 4？',a:[{o:['mm','cm','m'],a:'mm'},{o:['mm','cm','m'],a:'m'}],h:['Tiny things use mm. Big things use m.','很小的东西用毫米，很大的东西用米。']}]},
+ ch:[{t:'A pencil starts at 4 cm and ends at 15 cm on a broken ruler. Its length is [0] cm.',zh:'断尺上铅笔从 4 cm 到 15 cm，长多少？',a:[11],h:['End − start: 15 − 4.','终点 − 起点：15 − 4。']},
+     {t:'Convert:  1 m = [0] cm     3 cm = [1] mm',zh:'单位换算。',a:[100,30],h:['1 m = 100 cm. 1 cm = 10 mm, so 3 cm = 3 tens of mm.','1 米 = 100 厘米；1 厘米 = 10 毫米。']},
+     {t:'A door is about 2 [0] tall.     A math book is about 1 [1] thick.',zh:'门大约高 2？；数学书大约厚 1？',a:[{o:['mm','cm','m'],a:'m'},{o:['mm','cm','m'],a:'cm'}],h:['A door is taller than a grown-up. A book is about as thick as your finger.','门比大人还高；书大约和手指一样厚。']}],
+ teach:['Pick 3 things at home. Each of you GUESSES the length first, then measure with a ruler. Who guessed closer? Remember: end − start!','在家挑 3 样东西，你和爸爸妈妈先猜长度，再用尺子量。谁猜得更接近？记住：终点 − 起点！']},
+
+{title:'Super Multiplier',zh:'隐藏人数、倍半与 2× / 4× / 8× 魔法',
+ keys:[['multiply','乘'],['divide','除'],['double','翻倍 ×2'],['half','一半 ÷2']],
+ story:['Super Multiplier mode! Count everyone, share fairly, double and half, and unlock the magic 2×, 4×, 8× chain.','超级乘法模式！数清人数、公平分享、翻倍和减半，解锁 2× → 4× → 8× 魔法链。'],
+ fix:{tag:'Year 2 Exam Fix · Q4, 5, 13 · Share, double & half',scenes:[
+  {en:'Exam Q5: Annie shares 20 sweets with her 3 friends. Don\'t forget Annie! 1 + 3 = 4 people. 20 ÷ 4 = 5 sweets each.',zh:'考试第5题：Annie 和 3 个朋友分 20 颗糖。别忘了 Annie 自己！1 + 3 = 4 人，20 ÷ 4 = 5 颗。',run:async st=>{
+    const nm=['Annie','friend 1','friend 2','friend 3'],fc=['#ffb3c7','#ffd36b','#9fd8ff','#b7f0c2'];
+    st.innerHTML=`<div class="pile" id="pl">${'<i class="sw" style="background:var(--coral)"></i>'.repeat(20)}</div><div class="ppl" id="pp"></div><div class="eq" id="eq">20 sweets</div>`;
+    await sleep(900);
+    for(let i=0;i<4;i++){$('#pp',st).insertAdjacentHTML('beforeend',`<div class="kid"><div class="face" style="background:${fc[i]}"></div><small>${nm[i]}</small><div class="plate" id="k${i}"></div></div>`);$('#eq',st).textContent=i===0?'Annie = 1':`1 + ${i} = ${i+1} people`;sfx.pop();await sleep(900)}
+    $('#eq',st).textContent='Share fairly! 公平分';await sleep(900);
+    for(let s=0;s<20;s++){const p=$('#pl .sw',st);if(p)p.remove();$('#k'+(s%4),st).insertAdjacentHTML('beforeend','<i class="sw" style="background:var(--coral)"></i>');sfx.pop();await sleep(180)}
+    $('#eq',st).textContent='20 ÷ 4 = 5 each';sfx.ok();
+  }},
+  {en:'Exam Q13: double means × 2. Double 25 = 50. Half means ÷ 2. Half of 70 = 35.',zh:'考试第13题：Double 是 ×2，25 翻倍是 50；Half 是 ÷2，70 的一半是 35。',run:async st=>{
+    st.innerHTML=`<div class="eq">Double 翻倍</div><div style="display:flex;gap:4px;width:min(100%,520px)"><div class="dbar" style="width:50%;background:#3b82f6">25</div><div class="dbar" id="m" style="width:0;background:#3b82f6;opacity:0">25</div></div><div class="eq" id="e1"></div>
+    <div class="eq">Half 一半</div><div style="display:flex;gap:0;width:min(100%,520px)" id="hw"><div class="dbar" id="h1" style="width:100%;background:var(--violet)">70</div></div><div class="eq" id="e2"></div>`;
+    await sleep(1000);$('#m',st).style.opacity=1;$('#m',st).style.width='50%';sfx.pop();await sleep(900);$('#e1',st).textContent='25 + 25 = 25 × 2 = 50';sfx.ok();await sleep(1800);
+    $('#hw',st).innerHTML='<div class="dbar" style="width:50%;background:var(--violet);margin-right:6px">35</div><div class="dbar" style="width:50%;background:var(--violet)">35</div>';sfx.pop();await sleep(800);$('#e2',st).textContent='70 ÷ 2 = 35';sfx.ok();
+  }}],
+  qs:[{t:'Leo shares 12 grapes equally with his 2 friends. [0] people in total. Each gets [1] grapes.',zh:'Leo 和 2 个朋友平分 12 颗葡萄，一共几人？每人几颗？',a:[3,4],h:['Leo counts too! 1 + 2 = 3 people. 12 ÷ 3 = ?','Leo 自己也算！1 + 2 = 3 人。12 ÷ 3 = ?']}]},
+ learn:{tag:'Year 3 Preview · Unit 5.1–5.2 · p.71',scenes:[
+  {en:'The doubling chain: 2 × 3 = 6. Double it: 4 × 3 = 12. Double again: 8 × 3 = 24!',zh:'翻倍魔法链：2 × 3 = 6，翻倍得 4 × 3 = 12，再翻倍得 8 × 3 = 24！',run:async st=>{
+    st.innerHTML='<div class="row2"><div class="dotg" id="dg"></div><div class="side"><div class="eq" id="l1"></div><div class="eq" id="l2"></div><div class="eq" id="l3"></div></div></div>';
+    const add=async(n,c)=>{for(let i=0;i<n;i++){$('#dg',st).insertAdjacentHTML('beforeend',`<div>${`<i style="background:${c}"></i>`.repeat(3)}</div>`);await sleep(160)}sfx.pop()};
+    await sleep(600);await add(2,'#3b82f6');$('#l1',st).textContent='2 × 3 = 6';await sleep(1500);
+    await add(2,'#22b26a');$('#l2',st).textContent='4 × 3 = 12  (double!)';await sleep(1500);
+    await add(4,'#ff5a4e');$('#l3',st).textContent='8 × 3 = 24  (double!)';sfx.ok();
+  }}]},
+ ch:[{t:'Ming shares 15 sweets equally with his 4 classmates. [0] people in total. Each gets [1] sweets.',zh:'小明和 4 个同学平分 15 颗糖，一共几人？每人几颗？',a:[5,3],h:['Ming counts too! 1 + 4 = 5 people. 15 ÷ 5 = ?','小明自己也算！1 + 4 = 5 人。']},
+     {t:'Double 16 = [0]     Half of 24 = [1]',zh:'16 翻倍；24 的一半。',a:[32,12],h:['Double: 16 + 16. Half: split 24 into 2 equal parts.','翻倍：16 + 16；一半：24 平均分成 2 份。']},
+     {t:'2 × 6 = [0]  →  4 × 6 = [1]  →  8 × 6 = [2]',zh:'翻倍魔法链。',a:[12,24,48],h:['Each step doubles the answer before.','每一步都把上一个答案翻倍。']}],
+ teach:['Teach the doubling chain! Show your grown-up 2 × 5 → 4 × 5 → 8 × 5 with dots or toys. Then quiz them: what is 8 × 5?','教爸爸妈妈翻倍魔法链：用点点或玩具演示 2×5 → 4×5 → 8×5，再考考他们 8 × 5 等于多少！']}
+];
+
+/* ===== Days 8–30: extra scene builders ===== */
+const tween=(ms,f)=>new Promise((res,rej)=>{const my=tok,t0=performance.now();const step=now=>{if(my!==tok)return rej(STOP);const p=Math.min(1,(now-t0)/ms);f(p<.5?2*p*p:1-((-2*p+2)**2)/2);p<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)});
+const fr=(a,b)=>`<span class="fr"><b>${a}</b><b>${b}</b></span>`;
+const pop=el=>{el.classList.remove('pop');el.offsetWidth;el.classList.add('pop')};
+function pl(host,lo,hi,mi,ma,lab=v=>v){
+  const w=document.createElement('div');w.className='nl';const x=v=>((v-lo)/(hi-lo)*100)+'%';let h='<div class="ln"></div>';
+  for(let v=lo;v<=hi+1e-9;v+=mi){const M=Math.abs(((v-lo)/ma)-Math.round((v-lo)/ma))<1e-9;h+=`<div class="tk ${M?'':'s'}" style="left:${x(v)}"></div>`;if(M)h+=`<div class="tl" style="left:${x(v)}">${lab(v)}</div>`}
+  w.innerHTML=h;host.append(w);
+  return{x,ball(v,t,c){const b=document.createElement('div');b.className='ball';b.style.left=x(v);if(c)b.style.background=c;b.textContent=t??v;w.append(b);return b},
+    async jump(a,b,t){const j=document.createElement('div');j.className='arc'+(b<a?' bk':'');const l=Math.min(a,b),r=Math.max(a,b);j.style.left=x(l);j.style.width=`calc(${x(r)} - ${x(l)})`;j.innerHTML=`<span>${t}</span>`;w.append(j);sfx.pop();await sleep(750)}}}
+const lineWrap=st=>{st.innerHTML='<div id="h" style="width:100%;display:flex;justify-content:center"></div><div class="eq" id="eq"></div>';return $('#h',st)};
+/* hops along a number line: steps = [[to,label],...] */
+const hopScene=(lo,hi,mi,ma,start,steps,fin,lab)=>async st=>{
+  const L=pl(lineWrap(st),lo,hi,mi,ma,lab),b=L.ball(start,lab?lab(start):start);let v=start;$('#eq',st).textContent=lab?lab(start):String(start);await sleep(900);
+  for(const [to,t] of steps){await L.jump(v,to,t);b.style.left=L.x(to);b.textContent=lab?lab(to):to;v=to;$('#eq',st).textContent=lab?lab(to):String(to);await sleep(600)}
+  $('#eq',st).textContent=fin;pop($('#eq',st));sfx.ok()};
+const pairsScene=nums=>async st=>{
+  st.innerHTML='<div class="big" id="pn"></div><div class="prs" id="pr"></div><div class="eq" id="eq"></div>';
+  for(const n of nums){$('#pn',st).textContent=n;$('#pr',st).innerHTML='';$('#eq',st).textContent='Make pairs! 两两配对';
+    for(let i=0;i<n;i++){if(i%2===0)$('#pr',st).insertAdjacentHTML('beforeend','<span class="pc"></span>');$('#pr',st).lastElementChild.insertAdjacentHTML('beforeend','<i></i>');sfx.pop();await sleep(200)}
+    const odd=n%2;if(odd)$('#pr',st).lastElementChild.classList.add('lone');
+    $('#eq',st).textContent=odd?`${n} is ODD: one is left alone · 单数`:`${n} is EVEN: everyone has a partner · 双数`;odd?sfx.no():sfx.ok();await sleep(2300)}};
+const cmpScene=(a,b)=>async st=>{
+  const A=String(a).split(''),B=String(b).split('');
+  st.innerHTML=`<div class="colc" style="grid-template-columns:repeat(3,52px)">${['H','T','O'].map(h=>`<div class="hd">${h}</div>`).join('')}${A.map((d,i)=>`<div id="a${i}">${d}</div>`).join('')}${B.map((d,i)=>`<div id="b${i}">${d}</div>`).join('')}</div><div class="big" id="res" style="font-size:44px"></div><div class="eq" id="eq">Compare from the LEFT 从左边开始比</div>`;
+  await sleep(1300);
+  for(let i=0;i<3;i++){const p=['hundreds','tens','ones'][i];['a','b'].forEach(k=>$('#'+k+i,st).classList.add('hl'));
+    if(A[i]===B[i]){$('#eq',st).textContent=`${p}: ${A[i]} and ${B[i]} are the same → look right`;await sleep(1800);['a','b'].forEach(k=>$('#'+k+i,st).classList.remove('hl'))}
+    else{const g=+A[i]>+B[i];$('#eq',st).textContent=`${p}: ${A[i]} ${g?'>':'<'} ${B[i]}`;await sleep(1300);$('#res',st).textContent=`${a} ${g?'>':'<'} ${b}`;pop($('#res',st));sfx.ok();break}}};
+const seqScene=(s,d,n,idx,lab)=>async st=>{
+  st.innerHTML=`<div class="eq">${lab}</div><div class="part" id="sq"></div>`;let v=s;await sleep(600);
+  for(let i=0;i<n;i++){$('#sq',st).insertAdjacentHTML('beforeend',(i?'<span class="plus">→</span>':'')+`<span class="ncard" style="font-size:30px">${String(v).split('').map((c,j)=>j===idx?`<b style="color:var(--coral)">${c}</b>`:c).join('')}</span>`);sfx.pop();v+=d;await sleep(950)}};
+const ruleScene=(nums,rule)=>async st=>{
+  st.innerHTML='<div class="part" id="sq"></div><div class="eq" id="eq">What is the rule? 规律是什么？</div>';
+  for(let i=0;i<nums.length;i++){if(i)$('#sq',st).insertAdjacentHTML('beforeend',`<span class="rul">${i<nums.length-1?rule:'?'}</span>`);$('#sq',st).insertAdjacentHTML('beforeend',`<span class="ncard" style="font-size:30px">${i<nums.length-1?nums[i]:'?'}</span>`);sfx.pop();await sleep(900)}
+  await sleep(700);$('#eq',st).textContent=`Rule: ${rule} each time! 每次 ${rule}`;await sleep(1500);
+  const c=st.querySelectorAll('#sq .ncard'),r=st.querySelectorAll('#sq .rul');r[r.length-1].textContent=rule;c[c.length-1].textContent=nums[nums.length-1];pop(c[c.length-1]);sfx.ok()};
+const coin=(v,big)=>`<span class="coin ${v>=50||big?'g':''}">${v>=100?'$'+v/100:v+'c'}</span>`;
+const coinsScene=cs=>async st=>{
+  st.innerHTML='<div class="part" id="cn"></div><div class="big" id="ro">0c</div>';let t=0;await sleep(700);
+  for(const c of cs){$('#cn',st).insertAdjacentHTML('beforeend',coin(c));t+=c;$('#ro',st).textContent=t+'c';sfx.pop();await sleep(900)}
+  pop($('#ro',st));sfx.ok()};
+const tenFrame=(a,b)=>async st=>{
+  st.innerHTML='<div class="tf" id="tf"></div><div class="eq" id="eq"></div>';$('#tf',st).innerHTML='<i></i>'.repeat(10);const c=st.querySelectorAll('#tf i');await sleep(700);
+  for(let i=0;i<a;i++){c[i].style.background='var(--coral)';sfx.pop();await sleep(250)}$('#eq',st).textContent=`${a} + ? = 10`;await sleep(1300);
+  for(let i=a;i<10;i++){c[i].style.background='#3b82f6';sfx.pop();await sleep(300)}$('#eq',st).textContent=`${a} + ${b} = 10`;pop($('#eq',st));sfx.ok()};
+function colScene(a,b,op){return async st=>{
+  const A=String(a).padStart(3,' ').split(''),B=String(b).padStart(3,' ').split(''),av=A.map(d=>d===' '?null:+d);
+  const cell=(id,txt,cls='')=>`<div id="${id}" class="${cls}">${txt}</div>`;
+  st.innerHTML=`<div class="colc"><div class="hd"></div><div class="hd">H</div><div class="hd">T</div><div class="hd">O</div>
+  <div></div>${[0,1,2].map(i=>cell('c'+i,'','cy')).join('')}
+  <div></div>${A.map((d,i)=>cell('a'+i,d)).join('')}
+  <div>${op}</div>${B.map((d,i)=>cell('b'+i,d)).join('')}
+  <div class="rule"></div><div></div>${[0,1,2].map(i=>cell('r'+i,'')).join('')}</div><div class="eq" id="eq"></div>`;
+  let carry=0;await sleep(800);
+  for(let i=2;i>=0;i--){
+    if(av[i]==null&&B[i]===' '&&!carry)continue;
+    const da=av[i]||0,db=+B[i]||0;['a','b','r'].forEach(p=>$('#'+p+i,st).classList.add('hl'));
+    const place=['hundreds','tens','ones'][i];
+    if(op==='+'){const s=da+db+carry;$('#eq',st).textContent=`${place}: ${da} + ${db}${carry?' + 1':''} = ${s}`;await sleep(1500);
+      $('#r'+i,st).textContent=s%10;pop($('#r'+i,st));sfx.pop();
+      carry=s>=10?1:0;if(carry&&i>0){await sleep(500);$('#c'+(i-1),st).textContent='1';pop($('#c'+(i-1),st));$('#eq',st).textContent=`${s} = 1 ten + ${s%10} → carry 1!`;sfx.pop();await sleep(1500)}}
+    else{let x=da;
+      if(x<db&&i>0){$('#eq',st).textContent=`${place}: ${x} is smaller than ${db} → exchange! 不够减，退位`;await sleep(1700);
+        const old=av[i-1];av[i-1]=old-1;av[i]=x+10;x=av[i];
+        $('#a'+(i-1),st).innerHTML=`<s class="xo">${old}</s><span class="nd">${av[i-1]}</span>`;$('#a'+i,st).innerHTML=`<span class="nd" style="font-size:26px">${x}</span>`;pop($('#a'+i,st));sfx.pop();
+        $('#eq',st).textContent=`1 ${i===2?'ten':'hundred'} → 10 ${i===2?'ones':'tens'}: now ${x}`;await sleep(1800)}
+      const s=x-db;$('#eq',st).textContent=`${place}: ${x} − ${db} = ${s}`;await sleep(1500);
+      if(!(i===0&&s===0)){$('#r'+i,st).textContent=s;pop($('#r'+i,st))}sfx.pop()}
+    await sleep(700);['a','b','r'].forEach(p=>$('#'+p+i,st).classList.remove('hl'))}
+  $('#eq',st).textContent=`${a} ${op==='+'?'+':'−'} ${b} = ${op==='+'?a+b:a-b}`;pop($('#eq',st));sfx.ok();
+}}
+const chainScene=(c,rows,labels)=>async st=>{
+  st.innerHTML='<div class="row2"><div class="dotg" id="dg"></div><div class="side" id="ls"></div></div>';await sleep(600);
+  for(let k=0;k<rows.length;k++){for(let i=0;i<rows[k];i++){$('#dg',st).insertAdjacentHTML('beforeend',`<div>${`<i style="background:${COLS[k]}"></i>`.repeat(c)}</div>`);await sleep(150)}sfx.pop();
+    $('#ls',st).insertAdjacentHTML('beforeend',`<div class="eq pop">${labels[k]}</div>`);await sleep(1600)}sfx.ok()};
+const fingerScene=k=>async st=>{
+  st.innerHTML=`<div class="eq">9 × ${k} finger trick 手指魔法</div><div class="fing" id="fg">${Array.from({length:10},(_,i)=>`<span data-f="${i+1}"><i></i><small>${i+1}</small></span>`).join('')}</div><div class="eq" id="eq"></div><div class="big" id="ro"></div>`;
+  await sleep(1300);const f=st.querySelector(`[data-f="${k}"]`);f.classList.add('down');sfx.pop();$('#eq',st).textContent=`Fold finger number ${k}`;await sleep(1600);
+  st.querySelectorAll('#fg span').forEach(s=>{const n=+s.dataset.f;if(n<k)s.classList.add('L');if(n>k)s.classList.add('R')});$('#eq',st).textContent=`Left: ${k-1} fingers (tens) · Right: ${10-k} fingers (ones)`;sfx.pop();await sleep(2000);
+  $('#ro',st).textContent=`9 × ${k} = ${9*k}`;pop($('#ro',st));sfx.ok()};
+const shareScene=(total,g,k=0,names)=>async st=>{
+  st.innerHTML=`<div class="pile" id="pl">${'<i class="sw" style="background:var(--coral)"></i>'.repeat(total)}</div><div class="ppl" id="pp">${Array.from({length:g},(_,i)=>`<div class="kid"><small>${names?names[i]:'group '+(i+1)}</small><div class="plate" id="k${i}"></div></div>`).join('')}</div><div class="eq" id="eq">${total} shared into ${g} equal groups</div>`;
+  await sleep(1200);for(let s=0;s<total;s++){const p=$('#pl .sw',st);if(p)p.remove();$('#k'+(s%g),st).insertAdjacentHTML('beforeend','<i class="sw" style="background:var(--coral)"></i>');sfx.pop();await sleep(Math.max(90,2200/total))}
+  const each=total/g;$('#eq',st).textContent=`${total} ÷ ${g} = ${each} each`;pop($('#eq',st));sfx.ok();
+  if(k){await sleep(1800);for(let i=0;i<g;i++){const pl=$('#k'+i,st);if(i<k){pl.classList.add('pick')}else pl.style.opacity=.35}
+    $('#eq',st).innerHTML=k===1?`${fr(1,g)} of ${total} = ${each}`:`${fr(k,g)} of ${total} = ${k} × ${each} = ${k*each}`;pop($('#eq',st));sfx.ok()}};
+const arrayScene=(r,c)=>async st=>{
+  st.innerHTML=`<div class="arr2" id="ar">${Array.from({length:r},()=>`<div>${'<i></i>'.repeat(c)}</div>`).join('')}</div><div class="side" id="ls"></div>`;
+  const add=t=>{$('#ls',st).insertAdjacentHTML('beforeend',`<div class="eq pop">${t}</div>`);sfx.pop()};
+  await sleep(1000);add(`${r} × ${c} = ${r*c}`);await sleep(1500);$('#ar',st).classList.add('turn');await sleep(1200);add(`${c} × ${r} = ${r*c}`);await sleep(1500);
+  add(`${r*c} ÷ ${r} = ${c}`);await sleep(1200);add(`${r*c} ÷ ${c} = ${r}`);sfx.ok()};
+function pizza(n,sh,sz=140,col='#ff8a3d'){let p='';
+  if(n===1)p=`<circle cx="70" cy="70" r="60" fill="${sh?col:'#fff3d6'}" stroke="#b5651d" stroke-width="3"/>`;
+  else for(let i=0;i<n;i++){const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2;
+    p+=`<path d="M70 70L${(70+60*Math.cos(a0)).toFixed(1)} ${(70+60*Math.sin(a0)).toFixed(1)}A60 60 0 0 1 ${(70+60*Math.cos(a1)).toFixed(1)} ${(70+60*Math.sin(a1)).toFixed(1)}Z" fill="${i<sh?col:'#fff3d6'}" stroke="#b5651d" stroke-width="3"/>`}
+  return `<svg viewBox="0 0 140 140" width="${sz}" height="${sz}">${p}</svg>`}
+const pizzaScene=list=>async st=>{
+  st.innerHTML='<div id="pz"></div><div class="big" id="ro" style="font-size:48px"></div><div class="eq" id="eq"></div>';
+  for(const [n,s] of list){$('#pz',st).innerHTML=pizza(n,0,180);$('#ro',st).innerHTML='';$('#eq',st).textContent=`${n} equal parts · ${n} 等份`;sfx.pop();await sleep(1500);
+    for(let k=1;k<=s;k++){$('#pz',st).innerHTML=pizza(n,k,180);sfx.pop();await sleep(500)}
+    $('#ro',st).innerHTML=fr(s,n);pop($('#ro',st));$('#eq',st).textContent=`${s} of ${n} equal parts`;await sleep(2200)}};
+const wallScene=async st=>{
+  st.innerHTML='<div class="wall" id="wl"></div><div class="eq" id="eq"></div>';const R=[1,2,4,8];await sleep(500);
+  for(const n of R){$('#wl',st).insertAdjacentHTML('beforeend',`<div class="wr">${Array.from({length:n},()=>`<span style="background:${COLS[R.indexOf(n)]}">${n===1?'1':fr(1,n)}</span>`).join('')}</div>`);sfx.pop();await sleep(800)}
+  await sleep(600);const rows=st.querySelectorAll('.wr');[[1,1],[2,2],[3,4]].forEach(([r,k])=>{for(let i=0;i<k;i++)rows[r].children[i].classList.add('hi')});
+  $('#eq',st).innerHTML=`${fr(1,2)} = ${fr(2,4)} = ${fr(4,8)}`;pop($('#eq',st));sfx.ok()};
+const unitScene=async st=>{
+  st.innerHTML='<div class="wall" id="wl"></div><div class="eq" id="eq"></div>';await sleep(500);
+  for(const n of [2,3,4,6]){$('#wl',st).insertAdjacentHTML('beforeend',`<div class="wr" style="justify-content:flex-start"><span style="flex:0 0 ${100/n}%;background:${COLS[n%6]}">${fr(1,n)}</span></div>`);sfx.pop();await sleep(900)}
+  $('#eq',st).innerHTML=`${fr(1,2)} > ${fr(1,3)} > ${fr(1,4)} > ${fr(1,6)}`;pop($('#eq',st));sfx.ok()};
+const twoPizza=async st=>{
+  st.innerHTML=`<div class="row2"><div class="side">${pizza(2,1,150)}<div class="big" style="font-size:40px">${fr(1,2)}</div></div><div class="side">${pizza(4,1,150)}<div class="big" style="font-size:40px">${fr(1,4)}</div></div></div><div class="eq" id="eq"></div>`;
+  await sleep(2200);$('#eq',st).innerHTML=`Same pizza: ${fr(1,2)} is bigger than ${fr(1,4)}`;pop($('#eq',st));sfx.ok()};
+/* shapes */
+const poly=(n,sz=90,col='#3b82f6')=>{const pts=Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI-Math.PI/2;return `${(50+40*Math.cos(a)).toFixed(1)},${(52+40*Math.sin(a)).toFixed(1)}`}).join(' ');return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}"><polygon points="${pts}" fill="${col}" stroke="#1b2440" stroke-width="3"/></svg>`};
+const polyScene=async st=>{
+  st.innerHTML='<div class="gal" id="gl"></div>';const N=[[3,'triangle','三角形'],[4,'square','正方形'],[5,'pentagon','五边形'],[6,'hexagon','六边形']];await sleep(600);
+  for(const [n,e,z] of N){$('#gl',st).insertAdjacentHTML('beforeend',`<div class="gc">${poly(n,90,COLS[n%6])}<b>${e}</b><small>${z}</small><span class="eq">${n} sides</span></div>`);sfx.pop();await sleep(1100)}};
+const CUBE={A:[40,70],B:[120,70],C:[120,150],D:[40,150],E:[80,30],F:[160,30],G:[160,110],H:[80,110]};
+const cubeScene=async st=>{
+  const P=k=>CUBE[k].join(','),E=[['A','B'],['B','C'],['C','D'],['D','A'],['E','F'],['F','G'],['A','E'],['B','F'],['C','G'],['G','H',1],['H','E',1],['D','H',1]];
+  st.innerHTML=`<div class="row2"><svg viewBox="0 0 200 180" width="260" height="234"><polygon class="fc" points="${P('A')} ${P('B')} ${P('C')} ${P('D')}" fill="#9fd0ff"/><polygon class="fc" points="${P('A')} ${P('E')} ${P('F')} ${P('B')}" fill="#cfe7ff"/><polygon class="fc" points="${P('B')} ${P('F')} ${P('G')} ${P('C')}" fill="#6fb4f5"/>
+  ${E.map(([a,b,h],i)=>`<line class="ed" data-e="${i}" x1="${CUBE[a][0]}" y1="${CUBE[a][1]}" x2="${CUBE[b][0]}" y2="${CUBE[b][1]}" stroke="#1b2440" stroke-width="3" ${h?'stroke-dasharray="6 5" opacity=".55"':''}/>`).join('')}
+  ${Object.entries(CUBE).map(([k,[x,y]])=>`<circle class="vx" data-v="${k}" cx="${x}" cy="${y}" r="0" fill="#ff5a4e"/>`).join('')}</svg><div class="side"><div class="eq" id="f">faces: ?</div><div class="eq" id="e">edges: ?</div><div class="eq" id="v">vertices: ?</div></div></div>`;
+  await sleep(900);const fc=st.querySelectorAll('.fc');for(let i=0;i<3;i++){fc[i].setAttribute('fill','#ffc21f');$('#f',st).textContent=`faces: ${i+1}`;sfx.pop();await sleep(700)}
+  $('#f',st).textContent='faces: 3 + 3 hidden = 6';pop($('#f',st));await sleep(1800);
+  const ed=st.querySelectorAll('.ed');for(let i=0;i<ed.length;i++){ed[i].setAttribute('stroke','#ff5a4e');ed[i].setAttribute('stroke-width','6');$('#e',st).textContent=`edges: ${i+1}`;sfx.pop();await sleep(330)}pop($('#e',st));await sleep(1200);
+  const vx=st.querySelectorAll('.vx');for(let i=0;i<vx.length;i++){vx[i].setAttribute('r','7');$('#v',st).textContent=`vertices: ${i+1}`;sfx.pop();await sleep(380)}pop($('#v',st));sfx.ok()};
+const SH3={cuboid:`<svg viewBox="0 0 120 100" width="110"><polygon points="10,40 80,40 80,90 10,90" fill="#9fd0ff" stroke="#1b2440" stroke-width="3"/><polygon points="10,40 40,15 110,15 80,40" fill="#cfe7ff" stroke="#1b2440" stroke-width="3"/><polygon points="80,40 110,15 110,65 80,90" fill="#6fb4f5" stroke="#1b2440" stroke-width="3"/></svg>`,
+  pyramid:`<svg viewBox="0 0 120 100" width="110"><polygon points="15,85 75,85 60,10" fill="#ffd36b" stroke="#1b2440" stroke-width="3"/><polygon points="75,85 105,65 60,10" fill="#f2b632" stroke="#1b2440" stroke-width="3"/></svg>`,
+  cylinder:`<svg viewBox="0 0 120 100" width="110"><path d="M25 20v60a35 12 0 0 0 70 0V20" fill="#b7f0c2" stroke="#1b2440" stroke-width="3"/><ellipse cx="60" cy="20" rx="35" ry="12" fill="#dffbe5" stroke="#1b2440" stroke-width="3"/></svg>`,
+  sphere:`<svg viewBox="0 0 120 100" width="110"><circle cx="60" cy="50" r="42" fill="#ffb3c7" stroke="#1b2440" stroke-width="3"/><ellipse cx="60" cy="50" rx="42" ry="12" fill="none" stroke="#1b2440" stroke-width="2" stroke-dasharray="5 4"/><circle cx="45" cy="34" r="9" fill="#fff" opacity=".6"/></svg>`};
+const shapes3Scene=async st=>{
+  const L=[['cuboid','长方体','6 faces · 12 edges · 8 vertices'],['pyramid','四棱锥','5 faces · 8 edges · 5 vertices'],['cylinder','圆柱','2 flat + 1 curved face · rolls!'],['sphere','球','1 curved face · rolls everywhere!']];
+  st.innerHTML='<div class="gal" id="gl"></div>';await sleep(500);
+  for(const [k,z,t] of L){$('#gl',st).insertAdjacentHTML('beforeend',`<div class="gc">${SH3[k]}<b>${k==='pyramid'?'square-based pyramid':k}</b><small>${z}</small><span style="font-weight:800;font-size:14px">${t}</span></div>`);sfx.pop();await sleep(1600)}};
+const patternScene=async st=>{
+  const S=['●','■','●','■','●','■','?'];st.innerHTML='<div class="part" id="sq"></div><div class="eq" id="eq"></div>';await sleep(500);
+  for(const s of S){$('#sq',st).insertAdjacentHTML('beforeend',`<span class="ncard" style="font-size:38px;color:${s==='●'?'#ff5a4e':s==='■'?'#3b82f6':'#1b2440'}">${s}</span>`);sfx.pop();await sleep(600)}
+  $('#eq',st).textContent='circle, square, circle, square… repeat! 重复';await sleep(1800);const c=st.querySelectorAll('#sq .ncard');c[6].textContent='●';c[6].style.color='#ff5a4e';pop(c[6]);sfx.ok()};
+const mirrorScene=async st=>{
+  const half='M100 40 C70 0 20 10 25 55 C28 85 70 110 100 150 Z';
+  st.innerHTML=`<svg viewBox="0 0 200 170" width="300" height="255"><path d="${half}" fill="#ff6b9a" stroke="#1b2440" stroke-width="3"/><g id="mg" style="opacity:0;transform-box:fill-box;transform-origin:left;transform:scaleX(0);transition:transform 1.2s,opacity .3s"><path d="${half}" transform="translate(200,0) scale(-1,1)" fill="#ff6b9a" stroke="#1b2440" stroke-width="3"/></g><line x1="100" y1="2" x2="100" y2="168" stroke="#3b82f6" stroke-width="4" stroke-dasharray="8 6"/></svg><div class="eq" id="eq">Half a shape + a mirror line 一半图形 + 对称轴</div>`;
+  await sleep(1800);const g=$('#mg',st);g.style.opacity=1;g.style.transform='scaleX(1)';sfx.pop();await sleep(1400);$('#eq',st).textContent='Reflect! Both halves match exactly · 两边完全一样';pop($('#eq',st));sfx.ok()};
+const symScene=async st=>{
+  st.innerHTML=`<div class="row2"><div class="side"><svg viewBox="0 0 120 120" width="160"><rect x="10" y="10" width="100" height="100" fill="#ffd36b" stroke="#1b2440" stroke-width="3"/><g id="sq" stroke="#ff5a4e" stroke-width="4" stroke-dasharray="7 5"></g></svg><div class="eq" id="e1">square</div></div><div class="side"><svg viewBox="0 0 160 120" width="200"><rect x="10" y="25" width="140" height="70" fill="#b7f0c2" stroke="#1b2440" stroke-width="3"/><g id="rc" stroke="#ff5a4e" stroke-width="4" stroke-dasharray="7 5"></g></svg><div class="eq" id="e2">rectangle</div></div></div>`;
+  await sleep(800);const L1=[[60,2,60,118],[2,60,118,60],[4,4,116,116],[116,4,4,116]];
+  for(let i=0;i<4;i++){$('#sq',st).insertAdjacentHTML('beforeend',`<line x1="${L1[i][0]}" y1="${L1[i][1]}" x2="${L1[i][2]}" y2="${L1[i][3]}"/>`);$('#e1',st).textContent=`square: ${i+1} line${i?'s':''}`;sfx.pop();await sleep(900)}
+  await sleep(600);const L2=[[80,15,80,105],[4,60,156,60]];for(let i=0;i<2;i++){$('#rc',st).insertAdjacentHTML('beforeend',`<line x1="${L2[i][0]}" y1="${L2[i][1]}" x2="${L2[i][2]}" y2="${L2[i][3]}"/>`);$('#e2',st).textContent=`rectangle: ${i+1} line${i?'s':''}`;sfx.pop();await sleep(900)}
+  $('#e2',st).textContent='rectangle: 2 lines (diagonals don\'t fold!)';sfx.ok()};
+/* measures */
+const seesawScene=async st=>{
+  st.innerHTML=`<div class="see"><div class="plank" id="pk"><span class="obj"></span><span class="obj"></span></div><div class="fulc"></div></div><div class="eq" id="eq">apple or feather? 苹果还是羽毛？</div>`;
+  st.querySelectorAll('.obj')[0].innerHTML='<svg viewBox="0 0 40 40" width="44"><circle cx="20" cy="23" r="15" fill="#ff5a4e"/><rect x="18" y="3" width="4" height="9" fill="#6b3"/></svg>';
+  st.querySelectorAll('.obj')[1].innerHTML='<svg viewBox="0 0 40 40" width="44"><path d="M6 34 Q20 2 36 6 Q30 26 6 34Z" fill="#9fd0ff" stroke="#1b2440" stroke-width="2"/></svg>';
+  await sleep(1300);$('#pk',st).style.transform='rotate(-14deg)';sfx.pop();await sleep(1300);$('#eq',st).textContent='The heavier side goes DOWN · 重的一边往下';pop($('#eq',st));sfx.ok()};
+const stackScene=(n,lab,unit,fin)=>async st=>{
+  st.innerHTML=`<div class="row2"><div class="stk" id="sk"></div><div class="side"><div class="big" id="ro">0</div><div class="eq" id="eq"></div></div></div>`;await sleep(600);
+  for(let i=1;i<=n;i++){$('#sk',st).insertAdjacentHTML('beforeend',`<div class="strip" style="background:#7a5cff">${lab}</div>`);$('#ro',st).textContent=fmt(i*unit);sfx.pop();await sleep(500)}
+  $('#eq',st).textContent=fin;pop($('#ro',st));sfx.ok()};
+const dialSVG=()=>{let t='';for(let i=0;i<=10;i++){const a=(-135+i*27)*Math.PI/180;t+=`<line x1="${100+70*Math.sin(a)}" y1="${100-70*Math.cos(a)}" x2="${100+84*Math.sin(a)}" y2="${100-84*Math.cos(a)}" stroke="#1b2440" stroke-width="3"/>`;if(i%2===0)t+=`<text x="${100+55*Math.sin(a)}" y="${100-55*Math.cos(a)+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#1b2440">${i*100}</text>`}
+  return `<svg viewBox="0 0 200 200" width="240" height="240"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#22b26a" stroke-width="8"/>${t}<text x="100" y="150" text-anchor="middle" font-size="16" font-weight="800">g</text><line id="nd" x1="100" y1="100" x2="100" y2="28" stroke="#ff5a4e" stroke-width="5" stroke-linecap="round" transform="rotate(-135 100 100)"/><circle cx="100" cy="100" r="7" fill="#1b2440"/></svg>`};
+const dialScene=v=>async st=>{
+  st.innerHTML=`<div class="row2">${dialSVG()}<div class="side"><div class="eq">Each mark = 100 g<br>每格 100 克</div><div class="big" id="ro">0 g</div></div></div>`;await sleep(1000);
+  await tween(2200,p=>{const x=v*p;$('#nd',st).setAttribute('transform',`rotate(${-135+x/1000*270} 100 100)`);$('#ro',st).textContent=Math.round(x/10)*10+' g'});
+  $('#ro',st).textContent=v+' g';pop($('#ro',st));sfx.ok()};
+const jugSVG=(id='w')=>{let t='';for(let i=0;i<=10;i++){const y=170-i*15;t+=`<line x1="40" y1="${y}" x2="${i%5?52:60}" y2="${y}" stroke="#1b2440" stroke-width="2"/>`;if(i%2===0)t+=`<text x="64" y="${y+4}" font-size="11" font-weight="800">${i*100}</text>`}
+  return `<svg viewBox="0 0 150 190" width="190" height="240"><clipPath id="jc"><path d="M40 20h80v150a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10z"/></clipPath><rect id="${id}" x="40" y="170" width="80" height="0" fill="#5cc8ff" clip-path="url(#jc)"/><path d="M40 20h80v150a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10z" fill="none" stroke="#1b2440" stroke-width="4"/><path d="M120 50q26 0 26 30t-26 30" fill="none" stroke="#1b2440" stroke-width="6"/>${t}<text x="100" y="15" font-size="11" font-weight="800">ml</text></svg>`};
+const jugScene=steps=>async st=>{
+  st.innerHTML=`<div class="row2">${jugSVG()}<div class="side"><div class="big" id="ro">0 ml</div><div class="eq" id="eq"></div></div></div>`;await sleep(900);let cur=0;
+  for(const [v,t] of steps){const from=cur;await tween(1600,p=>{const x=from+(v-from)*p;$('#w',st).setAttribute('y',170-x*.15);$('#w',st).setAttribute('height',x*.15+10);$('#ro',st).textContent=Math.round(x)+' ml'});cur=v;$('#ro',st).textContent=fmt(v)+' ml';$('#eq',st).textContent=t;pop($('#eq',st));sfx.ok();await sleep(1800)}};
+const jugs3=async st=>{
+  st.innerHTML=`<div class="gal">${[['empty','空',0],['half full','半满',.5],['full','满',1]].map(([e,z,f])=>`<div class="gc"><svg viewBox="0 0 80 110" width="90"><rect x="12" y="${100-f*85}" width="56" height="${f*85}" fill="#5cc8ff"/><path d="M12 12h56v84a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="none" stroke="#1b2440" stroke-width="4"/></svg><b>${e}</b><small>${z}</small></div>`).join('')}</div>`;
+  st.querySelectorAll('.gc').forEach((g,i)=>{g.style.animationDelay=i*.5+'s'});await sleep(400);sfx.pop()};
+const thermoScene=v=>async st=>{
+  let t='';for(let i=0;i<=40;i+=5){const y=170-i*3.6;t+=`<line x1="62" y1="${y}" x2="${i%10?70:76}" y2="${y}" stroke="#1b2440" stroke-width="2"/>`;if(i%10===0)t+=`<text x="80" y="${y+4}" font-size="12" font-weight="800">${i}</text>`}
+  st.innerHTML=`<div class="row2"><svg viewBox="0 0 120 210" width="150" height="262"><rect x="42" y="20" width="20" height="160" rx="10" fill="#fff" stroke="#1b2440" stroke-width="3"/><circle cx="52" cy="186" r="16" fill="#ff5a4e" stroke="#1b2440" stroke-width="3"/><rect id="tc" x="47" y="170" width="10" height="16" fill="#ff5a4e"/>${t}<text x="80" y="16" font-size="12" font-weight="800">°C</text></svg><div class="side"><div class="big" id="ro">0 °C</div><div class="eq" id="eq"></div></div></div>`;
+  await sleep(900);await tween(2000,p=>{const x=v*p;$('#tc',st).setAttribute('y',170-x*3.6);$('#tc',st).setAttribute('height',x*3.6+16);$('#ro',st).textContent=Math.round(x)+' °C'});
+  $('#eq',st).textContent=`${v} °C: a warm, sunny day! 暖和的晴天`;pop($('#ro',st));sfx.ok()};
+/* time */
+function clockSVG(h,m,sz=200){const mA=m*6,hA=(h%12)*30+m*.5;let t='';
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?87:82;t+=`<line x1="${(100+r1*Math.sin(a)).toFixed(1)}" y1="${(100-r1*Math.cos(a)).toFixed(1)}" x2="${(100+92*Math.sin(a)).toFixed(1)}" y2="${(100-92*Math.cos(a)).toFixed(1)}" stroke="#1b2440" stroke-width="${i%5?1.5:3}"/>`}
+  for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;t+=`<text x="${(100+68*Math.sin(a)).toFixed(1)}" y="${(100-68*Math.cos(a)+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="800" fill="#1b2440">${i}</text>`}
+  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" class="clk"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#3b82f6" stroke-width="6"/><g class="m5"></g>${t}<line class="hh" x1="100" y1="100" x2="100" y2="52" stroke="#1b2440" stroke-width="8" stroke-linecap="round" transform="rotate(${hA} 100 100)"/><line class="mh" x1="100" y1="100" x2="100" y2="24" stroke="#ff5a4e" stroke-width="5" stroke-linecap="round" transform="rotate(${mA} 100 100)"/><circle cx="100" cy="100" r="6" fill="#1b2440"/></svg>`}
+const setClock=(svg,t)=>{const m=t%60,h=Math.floor(t/60);svg.querySelector('.mh').setAttribute('transform',`rotate(${m*6} 100 100)`);svg.querySelector('.hh').setAttribute('transform',`rotate(${(h%12)*30+m*.5} 100 100)`)};
+const runClock=(svg,a,b,ms=1800)=>tween(ms,p=>setClock(svg,a+(b-a)*p));
+const tStr=t=>`${Math.floor(t/60)%12||12}:${String(t%60).padStart(2,'0')}`;
+const clockScene=(list,extra)=>async st=>{
+  st.innerHTML=`<div class="row2"><div id="ck">${clockSVG(Math.floor(list[0][0]/60),list[0][0]%60,230)}</div><div class="side"><div class="big" id="ro" style="font-size:52px"></div><div class="eq" id="eq"></div></div></div>`;
+  const svg=$('#ck svg',st);let cur=list[0][0];$('#ro',st).textContent=tStr(cur);$('#eq',st).textContent=list[0][1];await sleep(2000);
+  for(const [t,w] of list.slice(1)){await runClock(svg,cur,t);cur=t;$('#ro',st).textContent=tStr(t);$('#eq',st).textContent=w;pop($('#eq',st));sfx.pop();await sleep(2300)}if(extra)sfx.ok()};
+const fivesScene=async st=>{
+  st.innerHTML=`<div class="row2"><div id="ck">${clockSVG(12,0,250)}</div><div class="side"><div class="big" id="ro">0</div><div class="eq">minutes 分钟</div></div></div>`;
+  const svg=$('#ck svg',st),g=svg.querySelector('.m5');await sleep(900);
+  for(let i=1;i<=12;i++){await runClock(svg,(i-1)*5+720,i*5+720,520);const a=i*30*Math.PI/180;g.insertAdjacentHTML('beforeend',`<g><circle cx="${100+108*Math.sin(a)}" cy="${100-108*Math.cos(a)}" r="0"/></g>`);
+    $('#ro',st).textContent=i*5;sfx.pop();const lab=document.createElement('span');lab.className='m5l';lab.textContent=i*5;lab.style.left=(50+47*Math.sin(a))+'%';lab.style.top=(50-47*Math.cos(a))+'%';$('#ck',st).append(lab);await sleep(150)}
+  pop($('#ro',st));sfx.ok()};
+const hourScene=async st=>{
+  st.innerHTML=`<div class="row2"><div id="ck">${clockSVG(3,0,230)}</div><div class="side"><div class="big" id="ro">0</div><div class="eq" id="eq">minutes</div></div></div>`;
+  const svg=$('#ck svg',st);await sleep(900);await tween(4500,p=>{setClock(svg,180+60*p);$('#ro',st).textContent=Math.round(60*p)});
+  $('#eq',st).textContent='60 minutes = 1 hour · 60分钟 = 1小时';pop($('#ro',st));sfx.ok()};
+const ttScene=async st=>{
+  const R=[['Park 公园','9:00'],['Zoo 动物园','9:25'],['Beach 海边','9:50']];
+  st.innerHTML=`<div class="eq">Bus timetable 巴士时刻表</div><table class="tt" id="tt"><tr><th>Stop</th><th>Time</th></tr></table><div class="eq" id="eq"></div>`;await sleep(700);
+  for(const [s,t] of R){$('#tt',st).insertAdjacentHTML('beforeend',`<tr class="pop"><td>${s}</td><td>${t}</td></tr>`);sfx.pop();await sleep(800)}
+  await sleep(700);const rows=st.querySelectorAll('#tt tr');rows[1].classList.add('hl');rows[2].classList.add('hl');$('#eq',st).textContent='Park 9:00 → Zoo 9:25';await sleep(1500);
+  $('#eq',st).textContent='9:00 → 9:25 = 25 minutes';pop($('#eq',st));sfx.ok()};
+/* turns & grid */
+const turnScene=async st=>{
+  st.innerHTML=`<div class="row2"><svg viewBox="0 0 200 200" width="220"><circle cx="100" cy="100" r="80" fill="#f2f6fc" stroke="#c9d6ee" stroke-width="3"/><path id="sw" d="" fill="rgba(255,90,78,.25)"/><g id="ar"><line x1="100" y1="100" x2="100" y2="30" stroke="#1b2440" stroke-width="8" stroke-linecap="round"/><path d="M100 18 L88 40 L112 40Z" fill="#1b2440"/></g></svg><div class="side"><div class="big" id="ro" style="font-size:40px">start</div><div class="eq" id="eq"></div></div></div>`;
+  const L=[['quarter turn','= 1 right angle 直角'],['half turn','= 2 right angles'],['three-quarter turn','= 3 right angles'],['whole turn','= 4 right angles, back to start!']];await sleep(1100);
+  for(let k=1;k<=4;k++){await tween(1200,p=>{const a=(k-1+p)*90;$('#ar',st).setAttribute('transform',`rotate(${a} 100 100)`);const r=a*Math.PI/180;$('#sw',st).setAttribute('d',a>=359.9?'M100 100 m-80 0 a80 80 0 1 0 160 0 a80 80 0 1 0-160 0':`M100 100 L100 20 A80 80 0 ${a>180?1:0} 1 ${100+80*Math.sin(r)} ${100-80*Math.cos(r)}Z`)});
+    $('#ro',st).textContent=L[k-1][0];$('#eq',st).textContent=L[k-1][1];pop($('#ro',st));sfx.pop();await sleep(1700)}sfx.ok()};
+const compassScene=async st=>{
+  st.innerHTML=`<div class="row2"><div class="cmp"><b style="top:0;left:50%">N</b><b style="top:50%;right:0">E</b><b style="bottom:0;left:50%">S</b><b style="top:50%;left:0">W</b><svg viewBox="0 0 200 200" width="200"><g id="ar"><line x1="100" y1="100" x2="100" y2="40" stroke="#ff5a4e" stroke-width="9" stroke-linecap="round"/><path d="M100 26 L86 50 L114 50Z" fill="#ff5a4e"/></g><circle cx="100" cy="100" r="10" fill="#1b2440"/></svg></div><div class="side"><div class="big" id="ro" style="font-size:40px">facing North</div><div class="eq" id="eq">面朝北</div></div></div>`;
+  let a=0;const turn=async(d,t,w,z)=>{$('#eq',st).textContent=t;await sleep(1300);const s=a;await tween(1300,p=>$('#ar',st).setAttribute('transform',`rotate(${s+d*p} 100 100)`));a+=d;$('#ro',st).textContent='facing '+w;$('#eq',st).textContent=z;pop($('#ro',st));sfx.pop();await sleep(1500)};
+  await sleep(1200);await turn(90,'quarter turn clockwise ↻','East','面朝东');await turn(180,'half turn ↻','West','面朝西');await turn(-90,'quarter turn anticlockwise ↺','South','面朝南');sfx.ok()};
+const COLSG='ABCDEF';
+const gridHTML=(tok,tr)=>{let h='<div class="grd">';for(let r=6;r>=1;r--){h+=`<b class="gl">${r}</b>`;for(let c=0;c<6;c++){const id=COLSG[c]+r;h+=`<i data-g="${id}" class="${tok===id?'tk':''} ${tr===id?'tr':''}"></i>`}}h+='<b></b>'+[...COLSG].map(c=>`<b class="gl">${c}</b>`).join('')+'</div>';return h};
+const gridScene=(from,moves,fin)=>async st=>{
+  st.innerHTML=`<div class="row2">${gridHTML(from)}<div class="side"><div class="big" id="ro" style="font-size:48px">${from}</div><div class="eq" id="eq">start</div></div></div>`;
+  let c=COLSG.indexOf(from[0]),r=+from.slice(1);await sleep(1300);
+  for(const [dir,n] of moves){for(let i=0;i<n;i++){if(dir==='right')c++;if(dir==='left')c--;if(dir==='up')r++;if(dir==='down')r--;const id=COLSG[c]+r;st.querySelectorAll('.grd .tk').forEach(e=>{e.classList.remove('tk');e.classList.add('tw')});st.querySelector(`[data-g="${id}"]`).classList.add('tk');$('#ro',st).textContent=id;$('#eq',st).textContent=`${dir} ${i+1}`;sfx.pop();await sleep(650)}await sleep(500)}
+  $('#eq',st).textContent=fin;pop($('#ro',st));sfx.ok()};
+const elevScene=(s,moves)=>async st=>{
+  st.innerHTML=`<div class="row2"><div id="hw" style="width:min(100%,340px)"></div><div class="side"><div class="big" id="ro">${s}</div><div class="eq" id="eq"></div></div></div>`;
+  const g=hsq($('#hw',st));let cur=s;g.querySelector(`[data-n="${s}"]`).classList.add('on');await sleep(1100);
+  for(const [d,t] of moves){g.querySelector('.on').classList.replace('on','trail');cur+=d;g.querySelector(`[data-n="${cur}"]`).classList.add('on');$('#ro',st).textContent=cur;$('#eq',st).textContent=t;pop($('#ro',st));sfx.pop();await sleep(1500)}sfx.ok()};
+/* data */
+const starI=(half)=>`<span class="pst${half?' half':''}">${STAR()}</span>`;
+const pictoScene=async st=>{
+  const D=[['apples 苹果',4,0],['bananas 香蕉',2,1],['grapes 葡萄',3,0]];
+  st.innerHTML=`<div class="key2">Key 图例: ${starI()} = 2 children</div><div class="pic" id="pc">${D.map(([n],i)=>`<div><b>${n}</b><span id="r${i}"></span><em id="t${i}"></em></div>`).join('')}</div><div class="eq" id="eq"></div>`;await sleep(1500);
+  for(let i=0;i<3;i++){const [n,f,h]=D[i];let c=0;for(let k=0;k<f;k++){$('#r'+i,st).insertAdjacentHTML('beforeend',starI());c+=2;$('#t'+i,st).textContent=c;sfx.pop();await sleep(500)}
+    if(h){$('#r'+i,st).insertAdjacentHTML('beforeend',starI(1));c+=1;$('#t'+i,st).textContent=c;$('#eq',st).textContent='half a star = 1 child · 半颗星 = 1';sfx.pop();await sleep(1700)}await sleep(500)}
+  $('#eq',st).textContent='Count in 2s! 两个两个数';sfx.ok()};
+const scaleBars=async st=>{
+  const D=[['red',6],['blue',7],['green',4],['yellow',9]];
+  st.innerHTML=`<div class="sbc"><div class="ax">${[10,8,6,4,2,0].map(v=>`<span>${v}</span>`).join('')}</div><div class="bb">${[...Array(6)].map((_,i)=>`<i style="bottom:${i*20}%"></i>`).join('')}${D.map(([n,v],i)=>`<div class="br"><div class="b2" id="b${i}" style="background:${['#ff5a4e','#3b82f6','#22b26a','#ffb020'][i]}"></div><small>${n}</small></div>`).join('')}</div></div><div class="eq" id="eq">The scale goes up in 2s · 刻度每格是 2</div>`;
+  await sleep(1300);for(let i=0;i<4;i++){$('#b'+i,st).style.height=D[i][1]*10+'%';sfx.pop();await sleep(500)}
+  await sleep(1200);$('#b1',st).classList.add('hlb');$('#eq',st).textContent='Blue stops halfway between 6 and 8 → 7';pop($('#eq',st));sfx.ok()};
+const sortScene=(nums,test,la,lb)=>async st=>{
+  st.innerHTML=`<div class="part" id="pool">${nums.map(n=>`<span class="ncard" data-n="${n}" style="font-size:26px;padding:4px 12px">${n}</span>`).join('')}</div><div class="two"><div><h4>${la}</h4><div id="A"></div></div><div><h4>${lb}</h4><div id="B"></div></div></div>`;await sleep(1000);
+  for(const n of nums){const el=st.querySelector(`#pool [data-n="${n}"]`);$(test(n)?'#A':'#B',st).append(el);pop(el);sfx.pop();await sleep(800)}sfx.ok()};
+const vennScene=async st=>{
+  const N=[[10,'both'],[4,'a'],[15,'b'],[20,'both'],[7,'out'],[8,'a'],[25,'b']],P={a:[22,45],b:[78,45],both:[50,45],out:[6,92]};const used={};
+  st.innerHTML=`<div class="venn" id="vn"><div class="vc" style="left:4%;background:rgba(59,130,246,.18)"><b>even 双数</b></div><div class="vc" style="left:46%;background:rgba(255,90,78,.18)"><b style="text-align:right">multiple of 5<br>5的倍数</b></div></div><div class="eq" id="eq"></div>`;await sleep(1300);
+  for(const [n,k] of N){used[k]=(used[k]||0)+1;const [x,y]=P[k],d=used[k]-1;const c=document.createElement('span');c.className='vn';c.textContent=n;c.style.left=(k==='out'?x+d*9:x)+'%';c.style.top=(k==='out'?y:y-10+d*18)+'%';$('#vn',st).append(c);
+    $('#eq',st).textContent=`${n}: ${k==='both'?'even AND a multiple of 5 → middle!':k==='a'?'even only':k==='b'?'multiple of 5 only':'neither → outside'}`;sfx.pop();await sleep(1400)}sfx.ok()};
+const carrollScene=async st=>{
+  const N=[[12,0,0],[75,1,1],[60,1,0],[9,0,1],[48,0,0],[83,1,1]];
+  st.innerHTML=`<div class="car"><b></b><b>even 双数</b><b>not even 不是双数</b><b>less than 50<br>小于50</b><div id="c00"></div><div id="c01"></div><b>50 or more<br>50及以上</b><div id="c10"></div><div id="c11"></div></div><div class="eq" id="eq"></div>`;await sleep(1300);
+  for(const [n,r,c] of N){$(`#c${r}${c}`,st).insertAdjacentHTML('beforeend',`<span class="vn" style="position:static">${n}</span>`);$('#eq',st).textContent=`${n}: ${c?'not even':'even'} and ${r?'50 or more':'less than 50'}`;sfx.pop();await sleep(1400)}sfx.ok()};
+const chanceScene=async st=>{
+  const E=[['A cat will fly to school 猫飞去学校',0],['It will snow in Kuala Lumpur today 今天吉隆坡下雪',22],['You will drink water today 今天你会喝水',90],['Tomorrow comes after today 明天在今天之后',100]];
+  st.innerHTML=`<div class="chs"><div class="cbg"></div><div class="mk" id="mk"></div><div class="cl"><span>impossible<br>不可能</span><span>unlikely<br>不太可能</span><span>likely<br>可能</span><span>certain<br>一定</span></div></div><div class="eq" id="eq"></div>`;await sleep(1300);
+  for(const [t,p] of E){$('#eq',st).textContent=t;$('#mk',st).style.left=p+'%';sfx.pop();await sleep(2400)}sfx.ok()};
+const spinScene=async st=>{
+  const seg=[['#ff5a4e',0],['#ff5a4e',90],['#ff5a4e',180],['#3b82f6',270]];
+  st.innerHTML=`<div class="row2"><div style="position:relative"><svg viewBox="0 0 200 200" width="230"><g id="sp">${seg.map(([c,a])=>{const r0=(a-90)*Math.PI/180,r1=a*Math.PI/180;return `<path d="M100 100L${100+90*Math.cos(r0)} ${100+90*Math.sin(r0)}A90 90 0 0 1 ${100+90*Math.cos(r1)} ${100+90*Math.sin(r1)}Z" fill="${c}" stroke="#fff" stroke-width="4"/>`}).join('')}</g><path d="M100 4 L90 24 L110 24Z" fill="#1b2440"/><circle cx="100" cy="100" r="10" fill="#fff" stroke="#1b2440" stroke-width="3"/></svg></div><div class="side" id="ls"></div></div>`;
+  const add=t=>{$('#ls',st).insertAdjacentHTML('beforeend',`<div class="eq pop" style="font-size:19px">${t}</div>`);sfx.pop()};
+  await sleep(900);await tween(2600,p=>$('#sp',st).setAttribute('transform',`rotate(${p*1305} 100 100)`));sfx.pop();
+  add('Landed on RED! 停在红色');await sleep(1400);add('red: 3 parts → likely 可能');await sleep(1400);add('blue: 1 part → unlikely 不太可能');await sleep(1400);add('green: 0 parts → impossible 不可能');sfx.ok()};
+const bagScene=async st=>{
+  st.innerHTML=`<div class="two" style="max-width:420px"><div><h4>red</h4><div id="A" class="balls"></div></div><div><h4>blue</h4><div id="B" class="balls"></div></div></div><div class="eq" id="eq"></div>`;await sleep(600);
+  for(let i=0;i<7;i++){$('#A',st).insertAdjacentHTML('beforeend','<i style="background:#ff5a4e"></i>');sfx.pop();await sleep(200)}
+  for(let i=0;i<2;i++){$('#B',st).insertAdjacentHTML('beforeend','<i style="background:#3b82f6"></i>');sfx.pop();await sleep(200)}
+  await sleep(900);const a=st.querySelectorAll('#A i');a[0].style.outline=a[1].style.outline='3px solid #1b2440';$('#eq',st).textContent='Match 2 red with 2 blue…';await sleep(1700);
+  for(let i=2;i<7;i++)a[i].classList.add('pop');$('#eq',st).textContent='5 red left over → 5 more red · 7 − 2 = 5';sfx.ok()};
+/* word problems */
+const barModel=(rows,fin)=>async st=>{
+  st.innerHTML=`<div class="bm" id="bm"></div><div class="eq" id="eq"></div>`;await sleep(700);
+  for(const [parts,txt] of rows){$('#bm',st).insertAdjacentHTML('beforeend',`<div class="bmr">${parts.map(([w,v,c,cl])=>`<span class="${cl||''}" style="flex:${w};background:${c}">${v}</span>`).join('')}</div>`);$('#eq',st).textContent=txt;pop($('#eq',st));sfx.pop();await sleep(2300)}
+  $('#eq',st).textContent=fin;pop($('#eq',st));sfx.ok()};
+const clueScene=async st=>{
+  const W=[['altogether · total','一共','+'],['left · fewer','剩下 · 少','−'],['each · groups of','每 · 每组','× ÷'],['shared equally','平均分','÷'],['double · times as many','翻倍 · 几倍','×']];
+  st.innerHTML='<div class="clue" id="cw"></div>';await sleep(500);
+  for(const [e,z,o] of W){$('#cw',st).insertAdjacentHTML('beforeend',`<div class="pop"><span class="circ" style="display:inline-block">${e}</span><small>${z}</small><b>${o}</b></div>`);sfx.pop();await sleep(1100)}sfx.ok()};
+const tallyScene=n=>async st=>{st.innerHTML='<div id="tl"></div><div class="big" id="ro">0</div>';await sleep(600);for(let k=1;k<=n;k++){$('#tl',st).innerHTML=tallyHTML(k);$('#ro',st).textContent=k;sfx.pop();await sleep(k%5===0?1200:500)}$('#ro',st).textContent=`${Math.floor(n/5)} fives + ${n%5} = ${n}`;sfx.ok()};
+const exchangeScene=async st=>{
+  st.innerHTML=`<div class="eq" id="eq">42 − 17</div><div class="row2"><div class="col" style="text-align:center"><b>tens 十</b><div class="bx" id="T" style="min-height:60px"></div></div><div class="col" style="text-align:center"><b>ones 个</b><div class="bx" id="O" style="max-width:150px;min-height:60px"></div></div></div><div class="big" id="ro" style="font-size:44px"></div>`;
+  for(let i=0;i<4;i++)$('#T',st).insertAdjacentHTML('beforeend','<i class="rod"></i>');for(let i=0;i<2;i++)$('#O',st).insertAdjacentHTML('beforeend','<i class="one"></i>');
+  await sleep(1500);$('#eq',st).textContent='Take away 7 ones… but there are only 2! 个位不够减';sfx.no();await sleep(2000);
+  $('#eq',st).textContent='Exchange 1 ten → 10 ones 把1个十换成10个一';const r=st.querySelectorAll('#T .rod');r[3].classList.add('boom');await sleep(600);r[3].remove();
+  for(let i=0;i<10;i++){$('#O',st).insertAdjacentHTML('beforeend','<i class="one" style="background:#ffb020"></i>');sfx.pop();await sleep(120)}await sleep(1200);
+  $('#eq',st).textContent='Now 12 ones: take away 7';const o=st.querySelectorAll('#O .one');for(let i=0;i<7;i++){o[o.length-1-i].classList.add('gone');sfx.pop();await sleep(300)}await sleep(800);
+  $('#eq',st).textContent='3 tens: take away 1 ten';st.querySelectorAll('#T .rod')[2].classList.add('gone');sfx.pop();await sleep(1300);
+  $('#ro',st).textContent='42 − 17 = 25';pop($('#ro',st));sfx.ok()};
+const moneyScene=async st=>{
+  st.innerHTML='<div class="part" id="cn" style="max-width:520px"></div><div class="big" id="ro">0c</div><div class="eq" id="eq"></div>';await sleep(700);
+  for(let i=1;i<=10;i++){$('#cn',st).insertAdjacentHTML('beforeend',coin(10));$('#ro',st).textContent=i*10+'c';sfx.pop();await sleep(380)}
+  $('#ro',st).textContent='100c = $1';pop($('#ro',st));sfx.ok();await sleep(2200);
+  $('#cn',st).innerHTML=`${coin(100,1)}${coin(100,1)}${coin(100,1)}<span class="plus">+</span>${coin(20)}${coin(20)}${coin(5)}`;$('#ro',st).textContent='$3.45';$('#eq',st).textContent='3 dollars and 45 cents · 3元45分';pop($('#ro',st));sfx.pop()};
+const recapScene=async st=>{
+  const T=['100 square','place value','rounding','dates','column +','graphs','tally','inverse','complements','rulers','× ÷','ordering','patterns','money','mental math','exchange','3× 6× 9×','fact families','fractions','3D shapes','symmetry','mass','capacity','clocks','timetables','turns','grids','pictograms','Venn','chance'];
+  st.innerHTML='<div class="eq">Look how far you have come! 看看你学会了多少！</div><div class="recap" id="rc"></div>';await sleep(500);
+  for(const t of T){$('#rc',st).insertAdjacentHTML('beforeend',`<span class="pop">${t}</span>`);sfx.pop();await sleep(160)}sfx.ok()};
+const tipsScene=async st=>{
+  const T=[['1. Circle the clue words','圈出关键词'],['2. Draw a model','画图：线段图、数线、方块'],['3. Check with the inverse','用逆运算检查'],['4. Mistakes grow your brain','错误让大脑变强']];
+  st.innerHTML='<div class="clue" id="cw"></div>';await sleep(500);for(const [e,z] of T){$('#cw',st).insertAdjacentHTML('beforeend',`<div class="pop"><span style="font-size:20px">${e}</span><small>${z}</small></div>`);sfx.pop();await sleep(1300)}sfx.ok()};
+const O=(o,a)=>({o,a});
+const WARM=['Warm-up','热身复习'];
+
+const MORE=[
+{title:'Number Line Racer',zh:'比较与排序三位数',fixL:WARM,
+ keys:[['compare','比较'],['order','排序'],['greater than >','大于'],['less than <','小于']],
+ story:['Racers, start your engines! Big numbers are racing on the number line. Compare them from the left and find the winner.','赛车手准备！大数字在数线上赛跑。从左边开始比较，找出谁最大。'],
+ fix:{tag:'Year 2 Review · Odd & even',scenes:[{en:'Even numbers make pairs. Odd numbers have one left alone. Look at the ones digit!',zh:'双数可以两两配对，单数会剩下一个。看个位！',run:pairsScene([7,8])}],
+  qs:[{t:'Is 37 odd or even? [0]',zh:'37 是单数还是双数？',a:[O(['odd','even'],'odd')],h:['Look at the ones digit: 7 has one left alone.','看个位：7 两两配对后剩 1 个。']}]},
+ learn:{tag:"Learner's Book 3 · Numbers to 1000: comparing & ordering",scenes:[
+  {en:'Compare from the left. 352 and 325 have the same hundreds. Look at the tens: 5 is more than 2, so 352 is greater.',zh:'从左边比。百位一样就看十位：5 比 2 大，所以 352 > 325。',run:cmpScene(352,325)},
+  {en:'Put 250, 520 and 205 on the number line. The one on the left is smallest: 205, 250, 520.',zh:'把 250、520、205 放到数线上，最左边最小：205、250、520。',run:async st=>{
+    const L=pl(lineWrap(st),200,600,10,100);await sleep(700);const c=['#7a5cff','#ff5a4e','#22b26a'];
+    for(const [i,v] of [[0,250],[1,520],[2,205]]){L.ball(v,v,c[i]).style.top=(i%2?22:-6)+'px';sfx.pop();await sleep(1100)}$('#eq',st).textContent='205 < 250 < 520';pop($('#eq',st));sfx.ok()}}],
+  qs:[{t:'Which is greater? 483 or 438 → [0]',zh:'哪个大？',a:[O([483,438],483)],h:['Same hundreds. Tens: 8 tens vs 3 tens.','百位一样，比十位。']}]},
+ ch:[{t:'Write > or <: 607 [0] 670',zh:'填 > 或 <。',a:[O(['<','>'],'<')],h:['Same hundreds. Tens: 0 tens vs 7 tens.','百位一样，看十位：0 比 7 小。']},
+     {t:'Order from smallest: 431, 314, 413 → [0], [1], [2]',zh:'从小到大排列。',a:[314,413,431],h:['Look at the hundreds first: 3 hundreds is the smallest.','先看百位：3 百最小。']},
+     {t:'100 more than 856 = [0]     10 less than 403 = [1]',zh:'856 多 100 是多少？403 少 10 是多少？',a:[956,393],h:['100 more: the hundreds digit goes up by 1. 10 less than 403: 40 tens − 1 ten = 39 tens.','多 100：百位加 1。403 少 10：40 个十减 1 个十。']}],
+ teach:['Write the digits 5, 2, 8 on cards. Make 3 different numbers and ask your grown-up to order them, smallest first. Check them!','把 5、2、8 写在卡片上，拼出 3 个不同的三位数，让爸爸妈妈从小到大排好，由你来检查！']},
+
+{title:'Pattern Hopper',zh:'数列与规律',fixL:WARM,
+ keys:[['sequence','数列'],['count on','往后数'],['count back','往前数'],['rule','规律']],
+ story:['Boing! The Pattern Frog hops in secret steps. Find the rule and you can jump ahead of it!','蹦！规律青蛙按秘密步数跳。找到规律，你就能跳到它前面！'],
+ fix:{tag:'Year 2 Review · Counting in 5s',scenes:[{en:'Count in 5s: 0, 5, 10, 15, 20, 25, 30. The ones digit goes 0, 5, 0, 5!',zh:'5 个 5 个数：0、5、10、15……个位总是 0、5、0、5！',run:hopScene(0,40,5,5,0,[[5,'+5'],[10,'+5'],[15,'+5'],[20,'+5'],[25,'+5'],[30,'+5']],'0, 5, 10, 15, 20, 25, 30')}],
+  qs:[{t:'5, 10, 15, [0], 25, [1]',zh:'5 个 5 个数。',a:[20,30],h:['Add 5 each time.','每次加 5。']}]},
+ learn:{tag:"Learner's Book 3 · Counting & sequences",scenes:[
+  {en:'Count on in 100s: only the hundreds digit changes. 245, 345, 445, 545!',zh:'100 个 100 个数：只有百位在变。245、345、445、545！',run:seqScene(245,100,4,0,'+100 each time')},
+  {en:'Count on in 10s: only the tens digit changes. 245, 255, 265, 275!',zh:'10 个 10 个数：只有十位在变。',run:seqScene(245,10,4,1,'+10 each time')},
+  {en:'Find the rule: 3, 7, 11, 15. Each step is +4, so the next number is 19!',zh:'找规律：3、7、11、15，每次 +4，下一个是 19！',run:ruleScene([3,7,11,15,19],'+4')}]},
+ ch:[{t:'Continue: 120, 130, 140, [0], [1]',zh:'接着数。',a:[150,160],h:['+10 each time.','每次 +10。']},
+     {t:'Count back in 100s: 870, 770, 670, [0]',zh:'100 个 100 个往回数。',a:[570],h:['Only the hundreds digit goes down.','只有百位减少。']},
+     {t:'4, 8, 12, 16 → the rule is add [0]. The next number is [1].',zh:'规律是加几？下一个数是多少？',a:[4,20],h:['8 − 4 = 4. Check: 12 − 8 = 4.','8 − 4 = 4，再检查 12 − 8。']}],
+ teach:['Make your own number pattern with a SECRET rule (like +3 or −10). Write 4 numbers. Can your grown-up crack the code?','自己设计一个秘密规律（比如 +3 或 −10），写出 4 个数，看爸爸妈妈能不能破解！']},
+
+{title:'Money Market',zh:'钱币：元与分、找零',fixL:WARM,
+ keys:[['dollars ($)','元'],['cents (c)','分'],['total','总数'],['change','找零']],
+ story:['Welcome to the Money Market! You are the shopkeeper today. Count coins, add prices and give the right change.','欢迎来到钱币市场！今天你是店主：数硬币、算总价、找对零钱。'],
+ fix:{tag:'Year 2 Review · Counting coins',scenes:[{en:'Count the biggest coin first: 50c, then 20c makes 70c, 20c makes 90c, 5c makes 95c.',zh:'先数最大的硬币：50 分，+20 是 70，+20 是 90，+5 是 95 分。',run:coinsScene([50,20,20,5])}],
+  qs:[{t:'10c + 10c + 5c + 2c = [0]c',zh:'一共多少分？',a:[27],h:['10, 20, then 25, then 27.','10、20，再 25、27。']}]},
+ learn:{tag:"Learner's Book 3 · Addition, subtraction & money",scenes:[
+  {en:'Ten 10c coins make 100c, and 100 cents is 1 dollar. $3.45 means 3 dollars and 45 cents.',zh:'10 个 10 分是 100 分，100 分 = 1 元。$3.45 就是 3 元 45 分。',run:moneyScene},
+  {en:'Give change by counting UP. A drink costs 65c and you pay $1. 65 to 70 is 5c, 70 to 100 is 30c. Change: 35c.',zh:'往上数来找零：饮料 65 分，付 1 元。65→70 是 5 分，70→100 是 30 分，找 35 分。',run:hopScene(60,100,5,10,65,[[70,'+5c'],[100,'+30c']],'5c + 30c = 35c change',v=>v+'c')}]},
+ ch:[{t:'A toy costs 45c and a sweet costs 30c. Total = [0]c',zh:'一共多少钱？',a:[75],h:['45 + 30: add the tens.','45 + 30，十位相加。']},
+     {t:'You pay $1 for a 70c drink. Change = [0]c',zh:'付 1 元买 70 分的饮料，找多少？',a:[30],h:['Count up from 70 to 100.','从 70 往上数到 100。']},
+     {t:'$2 = [0]c     350c = $[1]',zh:'单位换算。',a:[200,{any:['3.50','3.5']}],h:['$1 = 100c. 350c = 3 dollars and 50 cents.','1 元 = 100 分。350 分 = 3 元 50 分。']}],
+ teach:['Play shop! Put prices under $1 on 3 toys. Your grown-up buys one and pays with $1. YOU count up to give the change.','玩开店游戏！给 3 个玩具标上 1 元以内的价格，爸爸妈妈用 1 元买一个，由你往上数来找零。']},
+
+{title:'Mental Math Ninja',zh:'心算妙招：凑整与调整',fixL:WARM,
+ keys:[['mental math','心算'],['near ten','接近整十'],['adjust','调整'],['bridge ten','凑十过桥']],
+ story:['Ninja training! A math ninja does sums in the head with secret moves: add 10 then fix it, or jump to the next ten.','忍者训练！数学忍者用秘密招式心算：先加 10 再调整，或者先跳到整十。'],
+ fix:{tag:'Year 2 Review · Number bonds to 10',scenes:[{en:'Number bonds to 10: 7 + 3 = 10. Fill the ten frame!',zh:'10 的好朋友：7 + 3 = 10，把十格填满！',run:tenFrame(7,3)}],
+  qs:[{t:'6 + [0] = 10     10 − 4 = [1]',zh:'凑十。',a:[4,6],h:['6 and 4 are number friends.','6 和 4 是好朋友。']}]},
+ learn:{tag:"Learner's Book 3 · Mental addition & subtraction",scenes:[
+  {en:'Ninja move: plus 9 is plus 10, then back 1. 46 + 10 = 56, then minus 1 = 55.',zh:'忍者招式：+9 = 先 +10 再 −1。46 + 10 = 56，再 −1 = 55。',run:hopScene(40,60,1,5,46,[[56,'+10'],[55,'−1']],'46 + 9 = 55')},
+  {en:'Bridge through ten: 47 + 5. First 47 + 3 = 50, then 50 + 2 = 52.',zh:'凑十过桥：47 + 5，先 47 + 3 = 50，再 + 2 = 52。',run:hopScene(45,55,1,5,47,[[50,'+3'],[52,'+2']],'47 + 5 = 52')}]},
+ ch:[{t:'58 + 9 = [0]',zh:'用 +10−1 的方法。',a:[67],h:['58 + 10 = 68, then − 1.','58 + 10 = 68，再减 1。']},
+     {t:'73 − 9 = [0]',zh:'减 9 = 减 10 再加 1。',a:[64],h:['73 − 10 = 63, then + 1.','73 − 10 = 63，再加 1。']},
+     {t:'36 + 7 = 36 + 4 + [0] = [1]',zh:'凑十过桥。',a:[3,43],h:['7 = 4 + 3. 36 + 4 = 40.','7 = 4 + 3，36 + 4 = 40。']}],
+ teach:['Teach the +9 ninja trick with a number line. Then test your grown-up: 127 + 9 = ? (Make them say the steps!)','用数线教爸爸妈妈 +9 忍者招式，然后考他们：127 + 9 = ?（要说出步骤！）']},
+
+{title:'Exchange Engineer',zh:'退位减法',fixL:WARM,
+ keys:[['exchange','退位 / 兑换'],['regroup','重组'],['subtract','减']],
+ story:['Engineer alert! When there are not enough ones, we break open a ten and exchange it for 10 ones. Let us fix the machine!','工程师警报！个位不够减时，把一个十拆成 10 个一。一起修好机器！'],
+ fix:{tag:'Year 2 Review · 2-digit subtraction',scenes:[{en:'Subtract ones first, then tens. 58 − 23: 8 − 3 = 5, 5 − 2 = 3. Answer 35.',zh:'先减个位，再减十位：8 − 3 = 5，5 − 2 = 3，答案 35。',run:colScene(58,23,'−')}],
+  qs:[{t:'87 − 45 = [0]',zh:'两位数减法。',a:[42],h:['Ones 7 − 5, tens 8 − 4.','个位 7−5，十位 8−4。']}]},
+ learn:{tag:"Learner's Book 3 · Subtraction with exchange",scenes:[
+  {en:'42 − 17: only 2 ones, but we need to take 7! Exchange 1 ten for 10 ones. Now 12 − 7 = 5, and 3 − 1 = 2 tens. 42 − 17 = 25.',zh:'42 − 17：个位只有 2，不够减 7！把 1 个十换成 10 个一，12 − 7 = 5，十位 3 − 1 = 2，答案 25。',run:exchangeScene},
+  {en:'Column subtraction with exchange: 352 − 127. 2 is smaller than 7, so exchange a ten. 12 − 7 = 5, 4 − 2 = 2, 3 − 1 = 2. Answer 225.',zh:'竖式退位减法：352 − 127。2 比 7 小，向十位借 1。12−7=5，4−2=2，3−1=2，答案 225。',run:colScene(352,127,'−')}]},
+ ch:[{t:'63 − 28 = [0]',zh:'退位减法。',a:[35],h:['3 is smaller than 8: exchange! 13 − 8, then 5 − 2.','3 比 8 小，退位：13 − 8，再 5 − 2。']},
+     {t:'452 − 137 = [0]',zh:'三位数退位减法。',a:[315],h:['Ones: 12 − 7. Tens: 4 − 3. Hundreds: 4 − 1.','个位 12−7，十位 4−3，百位 4−1。']},
+     {t:'A shop had 245 apples. 118 were sold. [0] apples are left.',zh:'还剩多少个苹果？',a:[127],h:['Left means subtract: 245 − 118.','“剩下”用减法：245 − 118。']}],
+ teach:['Use 10c and 1c coins (or Lego sticks and bricks) to show your grown-up how to exchange 1 ten for 10 ones. Then let them try 51 − 26.','用 10 分和 1 分硬币（或乐高）给爸爸妈妈演示“1 个十换 10 个一”，再让他们算 51 − 26。']},
+
+{title:'Times Table Tower',zh:'3×、6×、9× 乘法表',fixL:WARM,
+ keys:[['multiply','乘'],['times table','乘法表'],['multiple','倍数']],
+ story:['Build the Times Table Tower! The 3× floor, the 6× floor, and the magic 9× roof with a finger trick.','建造乘法塔！3× 层、6× 层，还有藏着手指魔法的 9× 屋顶。'],
+ fix:{tag:'Year 2 Review · 2×, 5× & 10×',scenes:[{en:'An array: 5 rows of 4 dots. 5 × 4 = 20. Count in 4s or in 5s!',zh:'阵列：5 行，每行 4 个，5 × 4 = 20。',run:chainScene(4,[5],['5 × 4 = 20'])}],
+  qs:[{t:'5 × 6 = [0]     10 × 7 = [1]',zh:'乘法口诀。',a:[30,70],h:['Count in 5s six times. 10 × 7: put a 0 on the end of 7.','5 个 5 个数 6 次；10 × 7 在 7 后面加 0。']}]},
+ learn:{tag:"Learner's Book 3 · Multiplication: 3×, 6×, 9×",scenes:[
+  {en:'Double the 3 times table to get the 6 times table! 3 × 4 = 12, so 6 × 4 = 24.',zh:'把 3× 乘法翻倍就得到 6×！3 × 4 = 12，所以 6 × 4 = 24。',run:chainScene(4,[3,3],['3 × 4 = 12','6 × 4 = 24 (double!)'])},
+  {en:'The 9 times finger trick: for 9 × 4, fold finger 4. 3 fingers on the left, 6 on the right: 36!',zh:'9× 手指魔法：9 × 4 就弯下第 4 根手指，左边 3 根、右边 6 根：36！',run:fingerScene(4)}]},
+ ch:[{t:'3 × 7 = [0]',zh:'3× 乘法。',a:[21],h:['Count in 3s seven times: 3, 6, 9, 12…','3 个 3 个数 7 次。']},
+     {t:'6 × 7 = [0]',zh:'提示：把 3 × 7 翻倍。',a:[42],h:['Double 3 × 7: 21 + 21.','3 × 7 翻倍：21 + 21。']},
+     {t:'9 × 6 = [0]',zh:'用手指魔法。',a:[54],h:['Fold finger 6: 5 on the left, 4 on the right.','弯下第 6 根：左 5、右 4。']}],
+ teach:['Show your grown-up the 9× finger trick. Then have a race: who can say the 3 times table fastest?','教爸爸妈妈 9× 手指魔法，再比赛：谁背 3× 乘法表最快？']},
+
+{title:'Fact Family Detective',zh:'阵列与乘除算式家族',fixL:WARM,
+ keys:[['array','阵列'],['divide','除'],['fact family','算式家族'],['inverse','逆运算']],
+ story:['Detective time! Three numbers belong to one family. Find all four facts hiding in an array.','侦探时间！三个数是一家人。找出藏在阵列里的四个算式。'],
+ fix:{tag:'Year 2 Review · Sharing equally',scenes:[{en:'Share 15 equally into 3 groups: 5 in each group. 15 ÷ 3 = 5.',zh:'15 平均分成 3 组，每组 5 个：15 ÷ 3 = 5。',run:shareScene(15,3)}],
+  qs:[{t:'12 shared into 4 equal groups = [0] in each',zh:'12 平均分成 4 组。',a:[3],h:['Deal them out one by one into 4 groups.','一个一个分到 4 组里。']}]},
+ learn:{tag:"Learner's Book 3 · Multiplication & division",scenes:[
+  {en:'3 rows of 4 make 12. Turn the array: 4 rows of 3 is still 12! So the fact family is 3 × 4, 4 × 3, 12 ÷ 3 and 12 ÷ 4.',zh:'3 行 4 列是 12，转一下变成 4 行 3 列，还是 12！算式家族：3×4、4×3、12÷3、12÷4。',run:arrayScene(3,4)}]},
+ ch:[{t:'Fact family of 5, 4, 20:  20 ÷ 5 = [0]     20 ÷ 4 = [1]',zh:'算式家族。',a:[4,5],h:['5 × 4 = 20, so 20 ÷ 5 = 4 and 20 ÷ 4 = 5.','5 × 4 = 20，所以 20 ÷ 5 = 4，20 ÷ 4 = 5。']},
+     {t:'24 ÷ 3 = [0]',zh:'想一想：3 × ? = 24',a:[8],h:['Think: 3 × what = 24?','想：3 乘几等于 24？']},
+     {t:'There are 32 legs. Each dog has 4 legs. How many dogs? [0]',zh:'32 条腿，每只狗 4 条腿，有几只狗？',a:[8],h:['32 ÷ 4. Think: 4 × ? = 32.','32 ÷ 4，想 4 × ? = 32。']}],
+ teach:['Build an array with snacks or Lego. Ask your grown-up to say ALL 4 facts in its family. Did they miss one?','用零食或乐高摆一个阵列，让爸爸妈妈说出它的 4 个算式。有没有漏掉？']},
+
+{title:'Fraction Pizza Chef',zh:'图形的分数：二分之一、四分之一、三分之一',fixL:WARM,
+ keys:[['fraction','分数'],['half','二分之一'],['quarter','四分之一'],['third','三分之一'],['equal parts','等份']],
+ story:['Chef Yuanyuan, the pizza shop is open! Every slice must be EQUAL, or it is not a fair fraction.','沅沅大厨，披萨店开张啦！每一块都必须一样大，才算公平的分数。'],
+ fix:{tag:'Year 2 Review · Halves are equal',scenes:[{en:'Halves must be 2 EQUAL parts. If the parts are different sizes, they are not halves!',zh:'二分之一必须是 2 个“相等”的部分。不一样大就不是二分之一！',run:async st=>{
+   st.innerHTML=`<div class="row2"><div class="side"><svg viewBox="0 0 160 100" width="200"><rect x="5" y="5" width="75" height="90" fill="#ffd36b" stroke="#1b2440" stroke-width="3"/><rect x="80" y="5" width="75" height="90" fill="#ffe9a6" stroke="#1b2440" stroke-width="3"/></svg><div class="eq" id="e1"></div></div><div class="side"><svg viewBox="0 0 160 100" width="200"><rect x="5" y="5" width="105" height="90" fill="#ffd36b" stroke="#1b2440" stroke-width="3"/><rect x="110" y="5" width="45" height="90" fill="#ffe9a6" stroke="#1b2440" stroke-width="3"/></svg><div class="eq" id="e2"></div></div></div>`;
+   await sleep(1800);$('#e1',st).innerHTML='<span style="color:var(--leaf)">✓ halves 相等</span>';sfx.ok();await sleep(1300);$('#e2',st).innerHTML='<span style="color:var(--coral)">✗ not halves 不相等</span>';sfx.no()}}],
+  qs:[{t:'A shape is cut into 2 parts that are NOT the same size. Is each part a half? [0]',zh:'两部分不一样大，是二分之一吗？',a:[O(['yes','no'],'no')],h:['Fractions need EQUAL parts.','分数必须是等份。']}]},
+ learn:{tag:"Learner's Book 3 · Fractions of shapes",scenes:[
+  {en:'The bottom number tells how many equal parts. The top number tells how many we take. One half, one quarter, one third!',zh:'下面的数（分母）表示分成几等份，上面的数（分子）表示取几份。二分之一、四分之一、三分之一！',run:pizzaScene([[2,1],[4,1],[3,1]])},
+  {en:'Three quarters: cut into 4 equal slices, then take 3 of them.',zh:'四分之三：平均切成 4 块，取其中 3 块。',run:pizzaScene([[4,3]])}]},
+ ch:[{v:pizza(4,1,110),t:'This pizza is cut into 4 equal slices. One slice is [0]',zh:'一块是几分之几？',a:[O(['1/2','1/3','1/4'],'1/4')],h:['4 equal parts → quarters.','4 等份 → 四分之一。']},
+     {v:pizza(4,3,110),t:'What fraction is shaded? [0]',zh:'涂色部分是几分之几？',a:[O(['1/4','3/4','4/3'],'3/4')],h:['Count the shaded slices (top) and all the slices (bottom).','数涂色块数（分子）和总块数（分母）。']},
+     {v:pizza(3,0,110),t:'A cake is cut into 3 equal pieces. How many thirds make the whole cake? [0]',zh:'几个三分之一是一整个？',a:[3],h:['3 thirds = 1 whole.','3 个三分之一 = 1。']}],
+ teach:['Fold a paper into halves, then quarters. Colour 3 quarters. Teach your grown-up: fractions need EQUAL parts!','把纸对折成二分之一，再折成四分之一，涂上四分之三。告诉爸爸妈妈：分数必须是等份！']},
+
+{title:'Fair Share Fractions',zh:'求一个数的几分之几',fixL:WARM,
+ keys:[['of','的'],['share equally','平均分'],['numerator','分子'],['denominator','分母']],
+ story:['Party time! We must share the treats fairly. A fraction OF a number means share it into equal groups.','派对时间！零食要公平地分。求一个数的几分之几，就是把它平均分组。'],
+ fix:{tag:'Year 2 Review · Half of a number',scenes:[{en:'Half of 10: share into 2 equal groups. Each gets 5.',zh:'10 的一半：平均分成 2 组，每组 5 个。',run:shareScene(10,2,1)}],
+  qs:[{t:'Half of 18 = [0]',zh:'18 的一半。',a:[9],h:['18 ÷ 2. Double 9 is 18.','18 ÷ 2，9 翻倍是 18。']}]},
+ learn:{tag:"Learner's Book 3 · Fractions of numbers",scenes:[
+  {en:'One quarter of 12: share 12 into 4 equal groups. Each group has 3. Three quarters is 3 groups: 9!',zh:'12 的四分之一：平均分成 4 组，每组 3 个。四分之三就是 3 组：9 个！',run:shareScene(12,4,3)},
+  {en:'One third of 15: share 15 into 3 equal groups. Each group has 5.',zh:'15 的三分之一：平均分成 3 组，每组 5 个。',run:shareScene(15,3,1)}]},
+ ch:[{t:'1/2 of 16 = [0]',zh:'16 的二分之一。',a:[8],h:['Share 16 into 2 groups.','分成 2 组。']},
+     {t:'1/4 of 20 = [0]',zh:'20 的四分之一。',a:[5],h:['Share 20 into 4 groups: 20 ÷ 4.','20 ÷ 4。']},
+     {t:'1/3 of 18 = [0]     2/3 of 18 = [1]',zh:'18 的三分之一和三分之二。',a:[6,12],h:['18 ÷ 3 = 6. Two thirds = 2 groups of 6.','18 ÷ 3 = 6，三分之二是 2 组。']}],
+ teach:['Share 12 grapes or blocks with your grown-up. Show 1/2 of 12, 1/3 of 12 and 1/4 of 12. Which is the biggest share?','和爸爸妈妈分 12 颗葡萄或积木：12 的 1/2、1/3、1/4 各是多少？哪个最多？']},
+
+{title:'Fraction Wall Builder',zh:'等值分数与比较分数',fixL:WARM,
+ keys:[['equivalent','等值'],['compare','比较'],['fraction wall','分数墙']],
+ story:['Builders, grab your bricks! A fraction wall shows which fractions are the same size, even with different numbers.','小建筑师，拿起砖块！分数墙能看出哪些分数一样大，即使数字不同。'],
+ fix:{tag:'Year 2 Review · Halves vs quarters',scenes:[{en:'The same pizza: a half is bigger than a quarter, because it is cut into fewer pieces.',zh:'同一个披萨：二分之一比四分之一大，因为切的块数更少。',run:twoPizza}],
+  qs:[{t:'Same cake. Which piece is bigger? [0]',zh:'同一个蛋糕，哪块大？',a:[O(['1/2','1/4'],'1/2')],h:['Fewer equal parts → bigger pieces.','份数越少，每份越大。']}]},
+ learn:{tag:"Learner's Book 3 · Equivalent & comparing fractions",scenes:[
+  {en:'Build a fraction wall: 1 whole, halves, quarters, eighths. One half is the same as 2 quarters and 4 eighths!',zh:'搭分数墙：1、二分之一、四分之一、八分之一。二分之一 = 四分之二 = 八分之四！',run:wallScene},
+  {en:'One half, one third, one quarter, one sixth: more parts make smaller pieces.',zh:'二分之一、三分之一、四分之一、六分之一：份数越多，每份越小。',run:unitScene}]},
+ ch:[{t:'1/2 = [0]/4',zh:'等值分数。',a:[2],h:['Look at the wall: one half covers two quarters.','看分数墙：一个二分之一盖住两个四分之一。']},
+     {t:'Which is bigger: 1/3 or 1/5? [0]',zh:'哪个大？',a:[O(['1/3','1/5'],'1/3')],h:['3 parts are bigger than 5 parts.','分成 3 份比分成 5 份每份大。']},
+     {t:'2/8 = 1/[0]',zh:'等值分数。',a:[4],h:['Two eighths cover one quarter.','两个八分之一 = 一个四分之一。']}],
+ teach:['Draw a fraction wall with your grown-up. Ask them: "Would you rather have 1/3 or 1/6 of a cake? Why?"','和爸爸妈妈画一面分数墙，问他们：“你想要蛋糕的 1/3 还是 1/6？为什么？”']},
+
+{title:'3D Shape Explorer',zh:'立体图形：面、棱、顶点',fixL:WARM,
+ keys:[['face','面'],['edge','棱'],['vertex / vertices','顶点'],['cube','正方体'],['cylinder','圆柱']],
+ story:['Explorer, the Shape Jungle is full of solid shapes! Count their faces, edges and vertices to unlock the treasure.','探险家，形状丛林里到处是立体图形！数清它们的面、棱和顶点，解锁宝藏。'],
+ fix:{tag:'Year 2 Review · 2D shapes',scenes:[{en:'2D shapes are flat. A triangle has 3 sides, a square 4, a pentagon 5, a hexagon 6.',zh:'平面图形：三角形 3 条边，正方形 4 条，五边形 5 条，六边形 6 条。',run:polyScene}],
+  qs:[{t:'A hexagon has [0] sides.',zh:'六边形有几条边？',a:[6],h:['Hex means six.','hex = 六。']}]},
+ learn:{tag:"Learner's Book 3 · 3D shapes",scenes:[
+  {en:'A cube has 6 flat faces, 12 edges where faces meet, and 8 vertices, the corners!',zh:'正方体有 6 个面、12 条棱（面相交的线）、8 个顶点（角）！',run:cubeScene},
+  {en:'Meet more 3D shapes: a cuboid, a square-based pyramid, a cylinder and a sphere. Shapes with curved faces can roll!',zh:'认识更多立体图形：长方体、四棱锥、圆柱和球。有曲面的图形能滚动！',run:shapes3Scene}]},
+ ch:[{t:'A cube has [0] faces.',zh:'正方体有几个面？',a:[6],h:['Top, bottom, front, back, left, right.','上下前后左右。']},
+     {t:'A cube has [0] vertices (corners).',zh:'正方体有几个顶点？',a:[8],h:['4 corners on top + 4 on the bottom.','上面 4 个 + 下面 4 个。']},
+     {t:'Which shape can roll and has 2 flat circle faces? [0]',zh:'能滚动、有 2 个圆形平面的是？',a:[O(['cube','cylinder','sphere','pyramid'],'cylinder')],h:['Think of a tin can.','想想罐头。']}],
+ teach:['Shape hunt! Find a cube, a cuboid and a cylinder at home. Count the faces with your grown-up. Who finds a sphere first?','形状寻宝！在家找一个正方体、长方体和圆柱，和爸爸妈妈一起数面。谁先找到一个球？']},
+
+{title:'Mirror Magic',zh:'对称与对称轴',fixL:WARM,
+ keys:[['symmetry','对称'],['line of symmetry','对称轴'],['mirror','镜子'],['reflect','反射']],
+ story:['Abracadabra! Put a magic mirror on a line, and half a shape becomes a whole shape. That line is a line of symmetry.','变变变！把魔镜放在一条线上，半个图形就变成完整图形。这条线就是对称轴。'],
+ fix:{tag:'Year 2 Review · Shape patterns',scenes:[{en:'Repeating pattern: circle, square, circle, square. What comes next? Circle!',zh:'重复规律：圆、方、圆、方，下一个是？圆！',run:patternScene}],
+  qs:[{t:'triangle, star, triangle, star, triangle, [0]',zh:'下一个是什么？',a:[O(['triangle','star','circle'],'star')],h:['The pattern repeats every 2 shapes.','每 2 个重复一次。']}]},
+ learn:{tag:"Learner's Book 3 · Patterns & symmetry",scenes:[
+  {en:'Half a heart and a mirror line. Reflect it, and the two halves match exactly!',zh:'半颗心加一条对称轴，反射过去，两边完全一样！',run:mirrorScene},
+  {en:'A square has 4 lines of symmetry. A rectangle has only 2. Its diagonals do not fold it exactly!',zh:'正方形有 4 条对称轴，长方形只有 2 条，它的对角线不能对折重合！',run:symScene}]},
+ ch:[{t:'How many lines of symmetry does a square have? [0]',zh:'正方形有几条对称轴？',a:[4],h:['Up-down, side-to-side, and 2 diagonals.','竖、横，还有 2 条对角线。']},
+     {t:'A rectangle (not a square) has [0] lines of symmetry.',zh:'长方形有几条对称轴？',a:[2],h:['Only the up-down and side-to-side folds work.','只有竖折和横折能重合。']},
+     {t:'Which letter can fold in half down the middle and match? [0]',zh:'哪个字母左右对称？',a:[O(['A','F','G','R'],'A')],h:['Imagine a mirror line down the middle of each letter.','想象每个字母中间放一面镜子。']}],
+ teach:['Fold a paper in half, cut a shape along the fold, and open it! Show your grown-up the line of symmetry. Can they make one too?','把纸对折，沿折痕剪一个图形，打开！给爸爸妈妈看对称轴，他们也能做一个吗？']},
+
+{title:'Weigh Station',zh:'质量：克与千克',fixL:WARM,
+ keys:[['mass','质量'],['gram (g)','克'],['kilogram (kg)','千克'],['heavier','更重'],['lighter','更轻']],
+ story:['Welcome to the Weigh Station! Balance scales and dial scales tell us how heavy things are.','欢迎来到称重站！天平和指针秤告诉我们东西有多重。'],
+ fix:{tag:'Year 2 Review · Heavier & lighter',scenes:[{en:'On a balance, the heavier side goes down. The apple is heavier than the feather.',zh:'天平上，重的一边往下。苹果比羽毛重。',run:seesawScene}],
+  qs:[{t:'On a balance, the [0] side goes down.',zh:'天平哪边往下？',a:[O(['heavier','lighter'],'heavier')],h:['Heavy things pull down.','重的东西往下压。']}]},
+ learn:{tag:"Learner's Book 3 · Measure: mass",scenes:[
+  {en:'Ten 100 gram blocks make 1000 grams. 1000 g = 1 kg!',zh:'10 块 100 克是 1000 克。1000 克 = 1 千克！',run:stackScene(10,'100 g',100,'1000 g = 1 kg')},
+  {en:'Reading a scale: each mark is 100 g. Count the marks: the needle stops at 600 g.',zh:'读秤：每格 100 克，数一数，指针停在 600 克。',run:dialScene(600)}]},
+ ch:[{t:'1 kg = [0] g',zh:'1 千克 = ? 克',a:[1000],h:['Kilo means thousand.','kilo = 千。']},
+     {t:'Each mark on a scale is 100 g. The needle points to the 3rd mark. Mass = [0] g',zh:'每格 100 克，指针指在第 3 格。',a:[300],h:['100, 200, 300.','100、200、300。']},
+     {t:'A bag of rice is about 2 [0].     A pencil is about 5 [1].',zh:'选单位。',a:[O(['g','kg'],'kg'),O(['g','kg'],'g')],h:['Heavy things: kg. Very light things: g.','重的用千克，很轻的用克。']}],
+ teach:['Hold two things, one in each hand. Guess which is heavier, then check with a kitchen scale together. Who guessed better?','两只手各拿一样东西，猜哪个重，再用厨房秤检查。谁猜得准？']},
+
+{title:'Potion Lab',zh:'容量与温度',fixL:WARM,
+ keys:[['capacity','容量'],['litre (l)','升'],['millilitre (ml)','毫升'],['temperature','温度'],['°C','摄氏度']],
+ story:['Welcome to the Potion Lab, scientist! Measure your potions in millilitres and check the temperature in degrees Celsius.','欢迎来到药水实验室，小科学家！用毫升量药水，用摄氏度测温度。'],
+ fix:{tag:'Year 2 Review · Full, half full, empty',scenes:[{en:'Empty, half full, full. Half full means the water is at the middle.',zh:'空的、半满、满的。半满就是水到中间。',run:jugs3}],
+  qs:[{t:'A jug filled to the middle is [0]',zh:'水到中间是？',a:[O(['full','half full','empty'],'half full')],h:['The middle is half way up.','中间就是一半。']}]},
+ learn:{tag:"Learner's Book 3 · Measure: capacity & temperature",scenes:[
+  {en:'Fill the jug: 500 ml is half a litre. Keep going to 1000 ml, which is 1 litre!',zh:'倒水：500 毫升是半升，继续倒到 1000 毫升，就是 1 升！',run:jugScene([[500,'500 ml = half a litre'],[1000,'1000 ml = 1 l']])},
+  {en:'A thermometer measures temperature in degrees Celsius. The red line rises to 25 degrees.',zh:'温度计用摄氏度测温度，红线升到 25 度。',run:thermoScene(25)}]},
+ ch:[{t:'1 l = [0] ml',zh:'1 升 = ? 毫升',a:[1000],h:['Milli means thousandth: 1000 ml in 1 litre.','1 升有 1000 毫升。']},
+     {t:'A jug has 300 ml. You pour in 200 ml more. Now it has [0] ml.',zh:'现在有多少毫升？',a:[500],h:['300 + 200.','300 + 200。']},
+     {t:'Which is hotter? [0]',zh:'哪个更热？',a:[O(['30 °C','13 °C'],'30 °C')],h:['A bigger number of degrees is hotter.','度数越大越热。']}],
+ teach:['Use a measuring jug in the kitchen. Show your grown-up 250 ml, 500 ml and 1 litre of water. Which cup at home holds about 250 ml?','用厨房量杯给爸爸妈妈量出 250 毫升、500 毫升和 1 升水。家里哪个杯子大约装 250 毫升？']},
+
+{title:'Clock Keeper',zh:'认识钟表：一刻、半点、五分钟',fixL:WARM,
+ keys:[["o'clock",'整点'],['half past','半'],['quarter past','过一刻'],['quarter to','差一刻'],['minutes','分钟']],
+ story:['The Clock Tower needs a keeper! Read the minute hand in 5s and tell the town the time.','钟楼需要守护者！5 分 5 分地读分针，告诉全城现在几点。'],
+ fix:{tag:"Year 2 Review · O'clock & half past",scenes:[{en:"3 o'clock: the minute hand points to 12. Half past 3: the minute hand points to 6.",zh:'3 点整：分针指 12。3 点半：分针指 6。',run:clockScene([[180,"3 o'clock · 3 点整"],[210,'half past 3 · 3 点半']],1)}],
+  qs:[{t:'The minute hand points to 6. It is [0]',zh:'分针指着 6，是？',a:[O(["o'clock",'half past','quarter past'],'half past')],h:['6 is half way round the clock.','6 在钟面的一半处。']}]},
+ learn:{tag:"Learner's Book 3 · Time",scenes:[
+  {en:'Each number on the clock is 5 minutes for the minute hand. Count in 5s: 5, 10, 15 … all the way to 60!',zh:'分针每走一个数字是 5 分钟，5 个 5 个数：5、10、15……一直到 60！',run:fivesScene},
+  {en:'Quarter past 4 is 4:15. Quarter to 8 is 7:45. Twenty past 9 is 9:20.',zh:'4 点过一刻是 4:15；差一刻 8 点是 7:45；9 点 20 分是 9:20。',run:clockScene([[255,'quarter past 4'],[465,'quarter to 8'],[560,'twenty past 9']],1)}]},
+ ch:[{v:clockSVG(2,15,130),t:'It is quarter past [0].',zh:'几点过一刻？',a:[2],h:['The hour hand is just past 2.','时针刚过 2。']},
+     {v:clockSVG(5,45,130),t:'It is quarter to [0].',zh:'差一刻几点？',a:[6],h:['The hour hand is nearly at 6.','时针快到 6 了。']},
+     {v:clockSVG(8,20,130),t:'The time is 8:[0]',zh:'现在几点几分？',a:[20],h:['The minute hand is on 4: count 5, 10, 15, 20.','分针在 4：5、10、15、20。']}],
+ teach:['Be the Clock Keeper today! Ask your grown-up for the time 5 times, and YOU read the clock and say it in English.','今天当钟表守护者！问爸爸妈妈 5 次时间，由你看钟用英语说出来。']},
+
+{title:'Timetable Pilot',zh:'经过时间与时刻表',fixL:WARM,
+ keys:[['hour','小时'],['minutes','分钟'],['timetable','时刻表'],['how long','多长时间']],
+ story:['Captain Yuanyuan, your bus is ready! Read the timetable and work out how long each trip takes.','沅沅机长，你的巴士准备好了！读懂时刻表，算出每段路要多久。'],
+ fix:{tag:'Year 2 Review · 1 hour = 60 minutes',scenes:[{en:'When the minute hand goes all the way round, 60 minutes pass. 60 minutes is 1 hour.',zh:'分针转一整圈是 60 分钟，60 分钟 = 1 小时。',run:hourScene}],
+  qs:[{t:'1 hour = [0] minutes',zh:'1 小时 = ? 分钟',a:[60],h:['The minute hand goes round once.','分针转一圈。']}]},
+ learn:{tag:"Learner's Book 3 · Time (2)",scenes:[
+  {en:'How long from 3:10 to 3:40? Jump in 10s: 3:20, 3:30, 3:40. That is 30 minutes.',zh:'从 3:10 到 3:40 多久？10 分钟一跳：3:20、3:30、3:40，共 30 分钟。',run:hopScene(10,40,5,10,10,[[20,'+10'],[30,'+10'],[40,'+10']],'3:10 → 3:40 = 30 minutes',v=>'3:'+String(v).padStart(2,'0'))},
+  {en:'A bus timetable: Park at 9:00, Zoo at 9:25. From the Park to the Zoo takes 25 minutes.',zh:'巴士时刻表：9:00 到公园，9:25 到动物园，公园到动物园要 25 分钟。',run:ttScene}]},
+ ch:[{t:'A film starts at 4:00 and ends at 4:45. It lasts [0] minutes.',zh:'电影多长？',a:[45],h:['Count on from 4:00 to 4:45.','从 4:00 往后数到 4:45。']},
+     {t:'Swimming starts at 2:30 and lasts 20 minutes. It ends at 2:[0]',zh:'几点结束？',a:[50],h:['30 + 20 minutes.','30 + 20 分钟。']},
+     {t:'Timetable: Zoo 9:25, Beach 9:50. The ride takes [0] minutes.',zh:'动物园到海边要多久？',a:[25],h:['9:25 → 9:30 is 5 minutes, 9:30 → 9:50 is 20 minutes.','9:25→9:30 是 5 分钟，9:30→9:50 是 20 分钟。']}],
+ teach:['Make a timetable of your evening (dinner, bath, story, bed). Ask your grown-up: how long from dinner to bedtime?','做一张晚上的时刻表（吃饭、洗澡、讲故事、睡觉），问爸爸妈妈：从吃饭到睡觉要多久？']},
+
+{title:'Robot Turns',zh:'直角、转动与方向',fixL:WARM,
+ keys:[['right angle','直角'],['turn','转'],['clockwise','顺时针'],['anticlockwise','逆时针'],['north, east, south, west','北、东、南、西']],
+ story:['Program the robot! It understands quarter turns, half turns and the compass directions North, East, South and West.','给机器人编程！它听得懂四分之一圈、半圈，还有东南西北。'],
+ fix:{tag:'Year 2 Review · Right angles',scenes:[{en:'A right angle is a square corner. A square has 4 right angles.',zh:'直角就是方方的角，正方形有 4 个直角。',run:async st=>{
+   st.innerHTML=`<svg viewBox="0 0 140 140" width="220"><rect x="20" y="20" width="100" height="100" fill="#cfe7ff" stroke="#1b2440" stroke-width="4"/><g id="ra" fill="none" stroke="#ff5a4e" stroke-width="4"></g></svg><div class="big" id="ro">0</div>`;await sleep(900);
+   const C=[[20,20,1,1],[120,20,-1,1],[120,120,-1,-1],[20,120,1,-1]];for(let i=0;i<4;i++){const [x,y,dx,dy]=C[i];$('#ra',st).insertAdjacentHTML('beforeend',`<path d="M${x+16*dx} ${y}V${y+16*dy}H${x}"/>`);$('#ro',st).textContent=`${i+1} right angle${i?'s':''}`;sfx.pop();await sleep(800)}sfx.ok()}}],
+  qs:[{t:'A square has [0] right angles.',zh:'正方形有几个直角？',a:[4],h:['Count the square corners.','数方方的角。']}]},
+ learn:{tag:"Learner's Book 3 · Angles & movement",scenes:[
+  {en:'A quarter turn is one right angle. Two make a half turn, three make a three-quarter turn, and four make a whole turn.',zh:'四分之一圈是 1 个直角，半圈是 2 个，四分之三圈是 3 个，一整圈是 4 个。',run:turnScene},
+  {en:'Face North. A quarter turn clockwise → East. A half turn → West. A quarter turn anticlockwise → South.',zh:'面朝北，顺时针转四分之一圈→东；转半圈→西；逆时针转四分之一圈→南。',run:compassScene}]},
+ ch:[{t:'A half turn is [0] right angles.',zh:'半圈是几个直角？',a:[2],h:['2 quarter turns make a half turn.','2 个四分之一圈是半圈。']},
+     {t:'Face North. Make a quarter turn clockwise. Now you face [0].',zh:'面朝北，顺时针转四分之一圈。',a:[O(['North','East','South','West'],'East')],h:['Clockwise goes N → E → S → W.','顺时针：北→东→南→西。']},
+     {t:'Face East. Make a half turn. Now you face [0].',zh:'面朝东，转半圈。',a:[O(['North','East','South','West'],'West')],h:['A half turn faces the opposite way.','转半圈就面向相反方向。']}],
+ teach:['Be the robot boss! Give your grown-up turn instructions: "quarter turn clockwise, half turn…" Did they end up facing the right way?','当机器人老板！给爸爸妈妈下转向指令：“顺时针四分之一圈、半圈……”他们最后面向对了吗？']},
+
+{title:'Treasure Grid',zh:'网格上的位置与移动',fixL:WARM,
+ keys:[['grid','网格'],['position','位置'],['left / right','左 / 右'],['up / down','上 / 下']],
+ story:['Ahoy, pirate! The treasure is hidden on a grid. Read the letters across and the numbers up to find it.','嘿，小海盗！宝藏藏在网格里。横着读字母，竖着读数字，找到它！'],
+ fix:{tag:'Year 2 Review · Number Elevator',scenes:[{en:'Remember the elevator? Start at 34. Up 1 is 24. Right 2 is 26.',zh:'还记得数字电梯吗？从 34 开始，往上 1 格是 24，往右 2 格是 26。',run:elevScene(34,[[-10,'34 up → 24 (−10)'],[1,'24 right → 25 (+1)'],[1,'25 right → 26 (+1)']])}],
+  qs:[{t:'On a 100 square, start at 47. Move down 1 → [0]',zh:'从 47 往下 1 格。',a:[57],h:['Down is +10.','往下 +10。']}]},
+ learn:{tag:"Learner's Book 3 · Angles & movement: position",scenes:[
+  {en:'Start at B2. Move 3 right: C2, D2, E2. Then move 2 up: E3, E4. The treasure is at E4!',zh:'从 B2 出发，向右 3 格到 E2，再向上 2 格到 E4，宝藏在 E4！',run:gridScene('B2',[['right',3],['up',2]],'Treasure at E4! 宝藏在 E4')}]},
+ ch:[{v:gridHTML('B2'),t:'The ship is at B2. Move 2 right. Now it is at [0]2.',zh:'船在 B2，向右 2 格。',a:[O(['B','C','D','E'],'D')],h:['Right: B → C → D.','向右：B→C→D。']},
+     {t:'Start at C1. Move 3 up. Now you are at C[0].',zh:'从 C1 向上 3 格。',a:[4],h:['Up adds to the number: 1 + 3.','向上数字变大：1 + 3。']},
+     {v:gridHTML('A1','D3'),t:'From A1 to the treasure at D3: [0] right and [1] up.',zh:'从 A1 到 D3：向右几格、向上几格？',a:[3,2],h:['A → D is 3 steps. 1 → 3 is 2 steps.','A 到 D 3 步，1 到 3 2 步。']}],
+ teach:['Hide a toy and give your grown-up directions: "3 steps forward, quarter turn right, 2 steps…" Can they find it?','藏一个玩具，给爸爸妈妈下指令：“向前 3 步，右转四分之一圈，再走 2 步……”他们找得到吗？']},
+
+{title:'Chart Captain',zh:'象形统计图与刻度条形图',fixL:WARM,
+ keys:[['pictogram','象形统计图'],['key','图例'],['scale','刻度'],['bar chart','条形图']],
+ story:['Captain, the crew voted for snacks! Read the pictogram key and the bar chart scale to report the results.','船长，船员们投票选零食啦！看懂图例和刻度，汇报结果。'],
+ fix:{tag:'Year 2 Review · Tally marks',scenes:[{en:'Tally to 12: two bundles of 5 and 2 more lines. 5, 10, 11, 12!',zh:'计数到 12：两捆 5 再加 2 竖。5、10、11、12！',run:tallyScene(12)}],
+  qs:[{t:'One tally bundle and 2 more lines = [0]',zh:'一捆加 2 竖是几？',a:[7],h:['A bundle is 5.','一捆是 5。']}]},
+ learn:{tag:"Learner's Book 3 · Graphs",scenes:[
+  {en:'Pictogram key: 1 star means 2 children. So count in 2s! Half a star means 1 child.',zh:'图例：1 颗星代表 2 个小朋友，所以 2 个 2 个数！半颗星代表 1 个。',run:pictoScene},
+  {en:'This bar chart goes up in 2s. Blue stops halfway between 6 and 8, so blue is 7.',zh:'这个条形图每格是 2。蓝色停在 6 和 8 的中间，所以是 7。',run:scaleBars}]},
+ ch:[{t:'Key: 1 star = 2 children. Apples has 5 stars → [0] children',zh:'5 颗星代表几人？',a:[10],h:['Count in 2s five times.','2 个 2 个数 5 次。']},
+     {t:'Key: 1 star = 2. Three and a half stars = [0]',zh:'三颗半星是多少？',a:[7],h:['3 stars = 6, half a star = 1.','3 颗星 = 6，半颗 = 1。']},
+     {t:'The scale goes up in 2s. A bar stops halfway between 4 and 6. Its value is [0].',zh:'条形停在 4 和 6 中间。',a:[5],h:['Halfway between 4 and 6.','4 和 6 的中间。']}],
+ teach:['Ask 6 people their favourite fruit. Make a pictogram where 1 picture = 2 people. Explain the key to your grown-up!','问 6 个人最喜欢的水果，画一个象形统计图（1 个图案 = 2 人），给爸爸妈妈讲解图例！']},
+
+{title:'Sorting Spy',zh:'韦恩图与卡罗尔图分类',fixL:WARM,
+ keys:[['sort','分类'],['Venn diagram','韦恩图'],['Carroll diagram','卡罗尔图'],['both','两者都'],['neither','都不是']],
+ story:['Secret agent, the numbers are all mixed up! Use Venn and Carroll diagrams to sort them into the right places.','特工，数字全混在一起了！用韦恩图和卡罗尔图把它们分到正确的位置。'],
+ fix:{tag:'Year 2 Review · Sorting odd & even',scenes:[{en:'Sort the numbers: even numbers go left, odd numbers go right. Look at the ones digit!',zh:'分类：双数放左边，单数放右边，看个位！',run:sortScene([14,9,22,35,40,7],n=>n%2===0,'even 双数','odd 单数')}],
+  qs:[{t:'Where does 58 go? [0]',zh:'58 放哪边？',a:[O(['even','odd'],'even')],h:['Ones digit 8 is even.','个位 8 是双数。']}]},
+ learn:{tag:"Learner's Book 3 · Graphs: sorting diagrams",scenes:[
+  {en:'A Venn diagram: one circle for even numbers, one for multiples of 5. 10 and 20 are both, so they go in the middle. 7 is neither, so it goes outside.',zh:'韦恩图：一个圈放双数，一个圈放 5 的倍数。10 和 20 两者都是，放中间；7 都不是，放外面。',run:vennScene},
+  {en:'A Carroll diagram has rows and columns. Each number goes in the box that matches both labels.',zh:'卡罗尔图有行有列，每个数放进同时符合两个标签的格子。',run:carrollScene}]},
+ ch:[{t:'Venn: "even" and "multiple of 5". Where does 30 go? [0]',zh:'30 放在哪里？',a:[O(['even only','multiple of 5 only','both (middle)','outside'],'both (middle)')],h:['30 is even AND ends in 0.','30 是双数，也是 5 的倍数。']},
+     {t:'Where does 25 go? [0]',zh:'25 放在哪里？',a:[O(['even only','multiple of 5 only','both (middle)','outside'],'multiple of 5 only')],h:['25 ends in 5, but it is odd.','25 个位是 5，但它是单数。']},
+     {t:'Where does 9 go? [0]',zh:'9 放在哪里？',a:[O(['even only','multiple of 5 only','both (middle)','outside'],'outside')],h:['9 is odd and not in the 5 times table.','9 是单数，也不是 5 的倍数。']}],
+ teach:['Sort 10 toys into a Venn diagram with 2 hoops or circles (for example: "red" and "has wheels"). Explain the middle to your grown-up.','用两个圈把 10 个玩具分到韦恩图里（比如“红色的”和“有轮子的”），给爸爸妈妈讲中间部分。']},
+
+{title:'Chance Wizard',zh:'可能性：一定、可能、不可能',fixL:WARM,
+ keys:[['certain','一定'],['likely','可能'],['unlikely','不太可能'],['impossible','不可能'],['chance','可能性']],
+ story:['Wizard Yuanyuan, can you predict the future? Not exactly, but you can say if something is certain, likely, unlikely or impossible!','沅沅巫师，你能预言未来吗？不能完全预言，但你可以说它是一定、可能、不太可能还是不可能！'],
+ fix:{tag:'Year 2 Review · How many more?',scenes:[{en:'7 red and 2 blue. Match them up: there are 5 more red. 7 − 2 = 5.',zh:'7 个红球、2 个蓝球，配对后红球多 5 个：7 − 2 = 5。',run:bagScene}],
+  qs:[{t:'A bag has 9 red and 4 blue. There are [0] more red.',zh:'红球比蓝球多几个？',a:[5],h:['9 − 4.','9 − 4。']}]},
+ learn:{tag:"Learner's Book 3 · Chance",scenes:[
+  {en:'The chance line: impossible, unlikely, likely, certain. Where does each event go?',zh:'可能性线：不可能、不太可能、可能、一定。每件事放在哪里？',run:chanceScene},
+  {en:'This spinner has 3 red parts and 1 blue part. Red is likely, blue is unlikely, and green is impossible.',zh:'转盘有 3 份红、1 份蓝：红色可能，蓝色不太可能，绿色不可能。',run:spinScene}]},
+ ch:[{t:'A bag has 9 red balls and 1 blue. Picking red is [0]',zh:'摸到红球？',a:[O(['impossible','unlikely','likely','certain'],'likely')],h:['Most balls are red, but not all.','大部分是红球，但不是全部。']},
+     {t:'Rolling a 7 on a normal dice (1 to 6) is [0]',zh:'普通骰子掷出 7？',a:[O(['impossible','unlikely','likely','certain'],'impossible')],h:['There is no 7 on the dice.','骰子上没有 7。']},
+     {t:'Tomorrow will come after today. That is [0]',zh:'明天会在今天之后到来？',a:[O(['impossible','unlikely','likely','certain'],'certain')],h:['It always happens.','它一定会发生。']}],
+ teach:['Make a chance game: put 8 red and 2 blue things in a bag. Predict which colour you will pick, then pick 10 times with your grown-up. Were you right?','做一个可能性游戏：袋子里放 8 个红的、2 个蓝的，先预测，再和爸爸妈妈摸 10 次。猜对了吗？']},
+
+{title:'Problem Solving Hero',zh:'两步应用题与线段图',fixL:WARM,
+ keys:[['problem','应用题'],['bar model','线段图'],['two steps','两步'],['altogether','一共'],['left','剩下']],
+ story:['Hero mission! Story problems hide clue words. Circle them, draw a bar model, and solve in two steps.','英雄任务！应用题里藏着关键词。圈出来，画线段图，分两步解决。'],
+ fix:{tag:'Year 2 Review · One-step problems',scenes:[{en:'Sam has 23 stickers and gets 15 more. Draw two bars: 23 + 15 = 38 altogether.',zh:'Sam 有 23 张贴纸，又得到 15 张。画两段：23 + 15 = 38。',run:barModel([[[[23,'23','#3b82f6'],[15,'15','#22b26a']],'23 and 15 more']],'23 + 15 = 38 altogether')}],
+  qs:[{t:'Mia has 40 beads. She uses 12. Beads left: [0]',zh:'还剩多少颗珠子？',a:[28],h:['Left means subtract: 40 − 12.','“剩下”用减法。']}]},
+ learn:{tag:"Learner's Book 3 · Problem solving",scenes:[
+  {en:'Mia has 45 cards. She buys 30 more, then gives away 20. Step 1: 45 + 30 = 75. Step 2: 75 − 20 = 55.',zh:'Mia 有 45 张卡，又买了 30 张，再送出 20 张。第一步 45 + 30 = 75，第二步 75 − 20 = 55。',run:barModel([[[[45,'45','#3b82f6']],'Mia has 45'],[[[45,'45','#3b82f6'],[30,'+30','#22b26a']],'Step 1: 45 + 30 = 75'],[[[55,'55 left','#3b82f6'],[20,'−20','#ff5a4e','hat']],'Step 2: 75 − 20 = 55']],'Mia has 55 cards!')},
+  {en:'Clue words tell us what to do: altogether means add, left means subtract, each means multiply or divide.',zh:'关键词告诉我们怎么算：一共用加法，剩下用减法，每…用乘或除。',run:clueScene}]},
+ ch:[{t:'Lily has 4 bags with 6 apples in each. She eats 3. Apples left: [0]',zh:'还剩几个苹果？',a:[21],h:['Step 1: 4 × 6 = 24. Step 2: 24 − 3.','第一步 4 × 6 = 24，第二步 24 − 3。']},
+     {t:'A book costs $8. Tom buys 2 books and pays with $20. Change: $[0]',zh:'找回多少钱？',a:[4],h:['Step 1: 2 × 8 = 16. Step 2: 20 − 16.','第一步 2 × 8 = 16，第二步 20 − 16。']},
+     {t:'There are 120 children. 45 are in the hall and 38 are outside. The rest are in class. In class: [0]',zh:'教室里有多少人？',a:[37],h:['Step 1: 45 + 38 = 83. Step 2: 120 − 83.','第一步 45 + 38 = 83，第二步 120 − 83。']}],
+ teach:['Write a 2-step story problem about your family. Draw the bar model, then let your grown-up solve it. YOU check the answer!','编一道关于家人的两步应用题，画好线段图，让爸爸妈妈来解，你来检查答案！']},
+
+{title:'Grand Champion Final',zh:'30 天总复习：冠军决赛',fixL:['Victory lap','胜利巡游'],
+ keys:[['review','复习'],['champion','冠军'],['strategy','策略']],
+ story:['This is it, Champion! Thirty islands, thirty missions. Show Bobo everything you have learned in the Grand Final!','就是现在，冠军！30 个岛屿，30 个任务。在总决赛里把学到的本领全部展示给波波！'],
+ fix:{tag:'Look back · 30 days of maths',scenes:[{en:'Look how far you have come! Every chip is something you learned on your adventure.',zh:'看看你走了多远！每一个标签都是你在冒险中学会的本领。',run:recapScene}],
+  qs:[{t:'Round 467 to the nearest 10: [0]',zh:'把 467 凑整到十位。',a:[470],h:['Ones digit 7 → roll forward.','个位 7 → 往前滚。']}]},
+ learn:{tag:'Champion strategies 冠军秘诀',scenes:[{en:'Your four champion superpowers: circle the clue words, draw a model, check with the inverse, and remember that mistakes grow your brain!',zh:'四个冠军超能力：圈关键词、画图、用逆运算检查，记住错误让大脑变强！',run:tipsScene}]},
+ ch:[{t:'625 + 248 = [0]',zh:'进位加法。',a:[873],h:['Ones: 5 + 8 = 13, carry 1.','个位 5 + 8 = 13，进 1。']},
+     {t:'1/4 of 32 = [0]     8 × 7 = [1]',zh:'分数与乘法。',a:[8,56],h:['32 ÷ 4. For 8 × 7, double 4 × 7 = 28.','32 ÷ 4；8 × 7 = 4 × 7 翻倍。']},
+     {t:'A film starts at 3:20 and ends at 3:55. It lasts [0] minutes.',zh:'电影多长？',a:[35],h:['3:20 → 3:50 is 30 minutes, then 5 more.','3:20→3:50 是 30 分钟，再加 5。']},
+     {t:'Face South. Make a quarter turn clockwise. Now you face [0].',zh:'面朝南，顺时针转四分之一圈。',a:[O(['North','East','South','West'],'West')],h:['Clockwise: N → E → S → W.','顺时针：北→东→南→西。']},
+     {t:'452 − 178 = [0]',zh:'退位减法。',a:[274],h:['Exchange twice: 12 − 8, then 14 − 7, then 3 − 1.','退位两次：12−8，14−7，3−1。']}],
+ teach:['Final mission: teach your grown-up your FAVOURITE trick from the 30 days. Then celebrate together, Champion!','最后的任务：把 30 天里你最喜欢的妙招教给爸爸妈妈，然后一起庆祝吧，冠军！']}
+];
+DAYS.push(...MORE);
+
+const PRAISE=[['Brilliant thinking!','想得真棒！'],['You did it!','你做到了！'],['Super detective work!','侦探功力满分！'],['Your brain is growing!','你的大脑在长大！'],['Great focus!','好专注！']];
+const RETRY=[['Not yet, try again! Mistakes help your brain grow.','还差一点！错误能让大脑变强。'],['Good try! Look at the hint.','试得好！看看提示。'],['Almost! Check each part.','快对了！每一部分再查一查。']];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- map ---------- */
+const unlocked=i=>S.unlockAll||i===0||S.stars[i];
+const starCount=()=>Object.keys(S.stars).filter(k=>S.stars[k]).length;
+const WEEKS=[[1,7],[8,14],[15,21],[22,28],[29,30]];
+const WKN=[['Week 1','Exam fix & place value'],['Week 2','Numbers, money & tables'],['Week 3','Fractions, shapes & measures'],['Week 4','Time, turns & data'],['Week 5','Problem solving & final']];
+const weekOf=d=>WEEKS.findIndex(([a,b])=>d>=a&&d<=b);
+const weekDone=w=>{const[a,b]=WEEKS[w];for(let d=a;d<=b;d++)if(!S.stars[d])return false;return true};
+let mapWk=null;
+function drawMap(){
+  const sea=$('#sea'),wide=sea.clientWidth>640,nx=DAYS.findIndex((_,i)=>!S.stars[i+1]);
+  if(mapWk==null)mapWk=nx<0?4:weekOf(nx+1);
+  $('#wk').innerHTML=WEEKS.map(([a,b],w)=>{let c=0;for(let d=a;d<=b;d++)if(S.stars[d])c++;return `<button data-w="${w}" class="${w===mapWk?'on':''}">${WKN[w][0]} · Days ${a}–${b}<small>${c}/${b-a+1} ★${weekDone(w)?' · trophy!':''}</small></button>`}).join('');
+  $('#wk').querySelectorAll('button').forEach(x=>x.onclick=()=>{mapWk=+x.dataset.w;sfx.pop();drawMap()});
+  const [d0,d1]=WEEKS[mapWk],cnt=d1-d0+1,fin=cnt<7;
+  const P7=wide?[[8,66],[22,30],[37,66],[51,30],[65,66],[79,30],[92,62]]:[[26,10],[72,23],[28,37],[72,50],[28,63],[72,76],[38,89]];
+  const P=fin?(wide?[[20,62],[50,32],[80,58]]:[[30,14],[70,48],[38,85]]):P7;
+  sea.style.aspectRatio=wide?'100/44':(fin?'100/110':'100/150');
+  let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,e]=P[i];d+=` C${wide?(a+c)/2:a} ${wide?b:(b+e)/2} ${wide?(a+c)/2:c} ${wide?e:(b+e)/2} ${c} ${e}`}
+  let h='';for(let k=0;k<cnt;k++){const i=d0-1+k,D=DAYS[i],lk=!unlocked(i),dn=S.stars[i+1];h+=`<button class="isl ${lk?'lock':''} ${i===nx&&!lk?'next':''}" style="left:${P[k][0]}%;top:${P[k][1]}%" data-day="${i+1}" aria-label="Day ${i+1} ${esc(D.title)}${lk?' locked':''}"><span class="disc">${i+1}${dn?`<span class="badge">${S.fast[i+1]?STAR('#d7dee8'):STAR()}</span>`:lk?LOCK:''}</span><span class="lab">Day ${i+1} · ${esc(D.title)}</span></button>`}
+  if(fin)h+=`<div class="isl champ ${starCount()>=30?'':'lock'}" style="left:${P[2][0]}%;top:${P[2][1]}%"><span class="disc" style="font-size:26px">${STAR()}</span><span class="lab">30-Day Champion</span></div>`;
+  sea.innerHTML=`<div class="waves"></div><svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`+h;
+  sea.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const n=+b.dataset.day;if(!unlocked(n-1)){sfx.no();heroSay(...LOCKMSG);return}if(!S.stars[n]){chooser(n);return}location.hash='day-'+n});
+  const n=starCount();$('#starN').textContent=n;
+  $('#trophy').innerHTML=n>=30?`<span style="width:40px">${STAR()}</span> 30-Day Champion! 30 天冠军！`:weekDone(mapWk)?`<span style="width:36px">${STAR()}</span> ${WKN[mapWk][0]} trophy won! 本周奖杯到手！${S.reward?' · '+esc(S.reward):''}`:`Finish every island this week for the ${WKN[mapWk][0]} trophy · 完成本周所有岛屿赢取奖杯${S.reward?' · '+esc(S.reward):''}`;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function heroSay(en,zh){$('#heroEn').innerHTML=esc(en)+' '+spk(en);$('#heroZh').innerHTML=esc(zh)+' '+spk(zh,'zh-CN')}
+function heroLines(n){return n>=30?['You finished all 30 islands! You are a 30-Day Math Champion. Replay any island you like!','30 个岛屿全部完成！你是 30 天数学冠军，想玩哪个岛就玩哪个！']:n===0?["Hi Yuanyuan! I'm Bobo the Number Bot. Thirty islands, thirty missions. Tap Island 1 to start!",'嗨沅沅！我是数字机器人波波。30 个岛屿，30 个任务。点 1 号岛出发！']:[`Welcome back, explorer! You have ${n} star${n>1?'s':''}. Island ${Math.min(n+1,30)} is waiting for you!`,`欢迎回来，小探险家！你已经有 ${n} 颗星，${Math.min(n+1,30)} 号岛在等你！`]}
+const LOCKMSG=['Finish the island before to unlock this one!','先完成前一个岛屿就能解锁它！'];
+function heroDefault(){const [e,z]=heroLines(starCount());heroSay(e,z)}
+
+/* ---------- day view ---------- */
+const STEPS=[['mission','Mission','任务'],['fix','Exam Fix','错题救回'],['learn','Learn','预习'],['ch','Challenge','闯关'],['teach','Teach','当老师']];
+let cur={d:0,step:'mission',scene:0};
+function openDay(n,step){loadPack(n).catch(()=>{});
+  tok++;cur={d:n,step:step||'mission',scene:0};const D=DAYS[n-1];
+  $('#mapV').classList.add('hide');$('#dayV').classList.remove('hide');
+  $('#dTitle').innerHTML=`Day ${n} · ${esc(D.title)}<small>${D.zh}</small>`;
+  $('#dKeys').innerHTML=D.keys.map(([e,z])=>`<span class="key">${spk(e)}<b>${e}</b><i>${z}</i></span>`).join('');
+  renderStep();window.scrollTo(0,0);
+}
+function markDone(k){S.done[cur.d]=S.done[cur.d]||{};if(!S.done[cur.d][k]){S.done[cur.d][k]=true;save()}drawSteps()}
+function drawSteps(){const dn=S.done[cur.d]||{};const FL=DAYS[cur.d-1].fixL;$('#steps').innerHTML=STEPS.map(([k,e,z])=>k==='fix'&&FL?[k,FL[0],FL[1]]:[k,e,z]).map(([k,e,z])=>`<button data-s="${k}" class="${k===cur.step?'cur':''} ${dn[k]?'ok':''}" style="position:relative">${e}<small>${z}</small></button>`).join('');
+  $('#steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{tok++;cur.step=b.dataset.s;cur.scene=0;renderStep()})}
+function nextStep(){const i=STEPS.findIndex(s=>s[0]===cur.step);if(i<STEPS.length-1){tok++;cur.step=STEPS[i+1][0];cur.scene=0;renderStep();$('#steps').scrollIntoView({behavior:'smooth',block:'start'})}}
+function nextBtn(label='Next step 下一步 →'){return `<div class="next"><button class="go" id="nxt">${label}</button></div>`}
+
+function renderStep(){
+  drawSteps();const D=DAYS[cur.d-1],P=$('#panel');
+  if(cur.step==='mission'){
+    P.innerHTML=`<div class="row2" style="justify-content:flex-start;align-items:center"><div class="bot" style="width:min(160px,32vw)">${BOT}</div><div style="flex:1 1 280px"><div class="tag">Today's mission 今日任务</div><p class="cap en" style="font:800 clamp(19px,2.6vw,24px)/1.4 Nunito,sans-serif;margin:0">${esc(D.story[0])} ${spk(D.story[0])}</p><p class="zh" style="font-size:16px">${D.story[1]} ${spk(D.story[1],'zh-CN')}</p></div></div>
+    ${S.fast[cur.d]?'<div class="hint" style="margin-top:14px;background:#eef2f8"><b>⚡ Fast-passed (silver star).</b> Finish the Challenge Card to turn it gold! 已快速通关（银星），完成闯关题就能变成金星！</div>':''}<div class="hint" style="margin-top:14px"><b>Your path today 今天的路线：</b> ① ${D.fixL?D.fixL.join(' '):'Exam Fix 错题救回'} → ② Learn 课本预习 → ③ Challenge Card 闯关题 → ④ Be the Teacher 当小老师 → ⭐</div>${nextBtn("Let's go! 出发 →")}`;
+    $('#nxt').onclick=()=>{markDone('mission');nextStep()};if(S.voice)say(D.story[0]);return}
+  if(cur.step==='fix'||cur.step==='learn'){const L=D[cur.step];
+    P.innerHTML=`<div class="tag">${L.tag}</div><div class="stage" id="st"></div><div class="cap"><div class="bot">${BOT}</div><div class="txt"><p class="en" id="cEn"></p><p class="zh" id="cZh"></p></div></div>
+    <div class="ctl"><div class="dots" id="dots"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="prv">← Back</button><button id="rep">Replay 重播</button><button class="go" id="nxs">Next →</button></div></div>
+    ${L.qs&&L.qs.length?'<div class="tag" style="margin-top:18px">Your turn! 轮到你了</div><div class="qs" id="qs"></div>':''}<div id="nx"></div>`;
+    const play=()=>{tok++;const sc=L.scenes[cur.scene];$('#cEn').innerHTML=esc(sc.en)+' '+spk(sc.en);$('#cZh').innerHTML=esc(sc.zh)+' '+spk(sc.zh,'zh-CN');
+      $('#dots').innerHTML=L.scenes.map((_,i)=>`<i class="${i===cur.scene?'on':''}"></i>`).join('');
+      $('#prv').disabled=cur.scene===0;$('#nxs').textContent=cur.scene<L.scenes.length-1?'Next scene →':'Done ✓';
+      if(S.voice)say(sc.en);sc.run($('#st')).catch(e=>{if(e!==STOP)console.error(e)})};
+    $('#prv').onclick=()=>{if(cur.scene>0){cur.scene--;play()}};$('#rep').onclick=play;
+    const finish=()=>{const k=cur.step;if(!L.qs||!L.qs.length||(S.done[cur.d]||{})[k+'Q']){markDone(k);$('#nx').innerHTML=nextBtn();$('#nxt').onclick=nextStep}};
+    $('#nxs').onclick=()=>{if(cur.scene<L.scenes.length-1){cur.scene++;play()}else{sfx.ok();finish();if(L.qs&&L.qs.length&&!(S.done[cur.d]||{})[cur.step+'Q'])$('#qs').scrollIntoView({behavior:'smooth'})}};
+    if(L.qs&&L.qs.length)renderQs($('#qs'),L.qs,()=>{const k=cur.step;markDone(k+'Q');markDone(k);$('#nx').innerHTML=nextBtn();$('#nxt').onclick=nextStep});
+    play();return}
+  if(cur.step==='ch'){
+    P.innerHTML=`<div class="ccard"><span style="width:52px;flex:none">${STAR()}</span><div><h3>Day ${cur.d} Challenge Card</h3><div>今日闯关题 · Solve them all to win today's star! 全部答对赢得今天的星星！</div></div></div><div class="qs" id="qs"></div><div id="nx"></div>`;
+    renderQs($('#qs'),D.ch,()=>{markDone('ch');const first=!S.stars[cur.d]||S.fast[cur.d];S.stars[cur.d]=true;delete S.fast[cur.d];save();celebrate(first)});
+    if(S.stars[cur.d]){$('#nx').innerHTML=nextBtn('Teach time 当老师 →');$('#nxt').onclick=nextStep}return}
+  if(cur.step==='teach'){const t=S.teach[cur.d],m=S.mood[cur.d];
+    P.innerHTML=`<div class="teach"><div class="tcard"><h3>Be the Teacher! 当小老师</h3><p style="font-weight:800;font-size:19px;margin:0">${esc(D.teach[0])} ${spk(D.teach[0])}</p><p class="zh">${D.teach[1]} ${spk(D.teach[1],'zh-CN')}</p>
+      <button class="go" id="tB">${t?'Teacher badge earned ✓ 已获得老师徽章':'I taught my grown-up! 我教会了！'}</button></div>
+      <div><div class="tag">How did today feel? 今天感觉怎么样？</div><div class="mood">${[['easy','Easy peasy','好简单'],['right','Just right','刚刚好'],['tricky','Tricky, but I kept going','有点难，但我坚持了']].map(([k,e,z])=>`<button data-m="${k}" class="${m===k?'sel':''}">${e}<small>${z}</small></button>`).join('')}</div><p id="mR" class="hint" style="${m?'':'display:none'}"></p>
+      <div class="tag">Favourite part? 最喜欢哪部分？</div><div class="mood">${[['anim','The animations','动画'],['puzzle','The puzzles','解谜'],['teach','Being the teacher','当老师']].map(([k,e,z])=>`<button data-f="${k}" class="${(S.done[cur.d]||{}).fav===k?'sel':''}">${e}<small>${z}</small></button>`).join('')}</div></div></div>
+      <div class="next"><button id="mapB">Back to the map 回到地图</button>${cur.d<DAYS.length?`<button class="go" id="nd">Peek at Day ${cur.d+1} →</button>`:''}</div>`;
+    const reply=MOODR;
+    const showR=k=>{const r=reply[k];$('#mR').style.display='';$('#mR').innerHTML=`<b>${esc(r[0])}</b><br>${r[1]}`};if(m)showR(m);
+    $('#tB').onclick=()=>{S.teach[cur.d]=true;save();markDone('teach');$('#tB').textContent='Teacher badge earned ✓ 已获得老师徽章';sfx.star();confetti(40)};
+    P.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mood[cur.d]=b.dataset.m;save();P.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('sel',x===b));showR(b.dataset.m);sfx.pop();if(S.voice)say(reply[b.dataset.m][0])});
+    P.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.done[cur.d]=S.done[cur.d]||{};S.done[cur.d].fav=b.dataset.f;save();P.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('sel',x===b));sfx.pop()});
+    $('#mapB').onclick=()=>location.hash='map';
+    if($('#nd'))$('#nd').onclick=()=>{if(unlocked(cur.d))location.hash='day-'+(cur.d+1);else{sfx.no();$('#nd').textContent='Win today\'s star first! 先赢得今天的星星'}};
+  }
+}
+
+const MOODR={easy:['Wow! Tomorrow, try to make the questions harder for your grown-up!','哇！明天试试给爸爸妈妈出更难的题！'],right:['Perfect. That is how learning should feel!','太好了，学习就该是这种感觉！'],tricky:['Tricky means your brain is getting stronger. I am proud you kept going!','觉得难，说明大脑在变强。你坚持下来了，真为你骄傲！']};
+/* ---------- questions ---------- */
+const norm=s=>String(s).trim().toLowerCase().replace(/[,\s]/g,'').replace(/−/g,'-');
+function renderQs(host,qs,onAll,opt={}){
+  const solved=new Set();
+  host.innerHTML=qs.map((q,qi)=>{const subs=q.t.replace(/\s*→\s*/g,' → ').split(/\s{2,}|(?<=[.!?])\s+(?=[A-Z\[])/).map(x=>x.trim()).filter(Boolean),nB=subs.filter(x=>/\[\d\]/.test(x)).length;let t=subs.map(x=>esc(x.trim())).join('\u0001').replace(/\[(\d)\]/g,(_,i)=>{const a=q.a[+i];
+    if(a&&a.o)return `<span class="opts" data-p="${i}">${a.o.map(o=>`<button type="button" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</span>`;
+    if(a&&a.tally!=null)return `<span class="tbox" data-p="${i}" data-n="0"><span class="tv">${tallyHTML(0)}</span><button type="button" data-tadd>+ line 加一笔</button><button type="button" data-tun>Undo 撤销</button></span>`;
+    return `<input data-p="${i}" inputmode="numeric" autocomplete="off" aria-label="answer ${+i+1}" class="${String(a).length>3?'w':''}">`});
+    return `<div class="q" data-q="${qi}"><span class="qn">${qs.length>1?'Q'+(qi+1):'Try it'}</span>${q.v?`<div class="qv">${q.v}</div>`:''}<div class="qt">${subs.length>1?(()=>{let k=0;return t.split('\u0001').map((x,i)=>/\[\d\]/.test(subs[i])?(nB>1?`<div class="sub"><b class="sl">${'①②③④⑤'[k++]}</b><span>${x}</span></div>`:`<div class="sub solo"><span>${x}</span></div>`):`<div class="intro">${x}</div>`).join('')})():t} ${spk(q.t.replace(/\[\d\]/g,' blank '))}</div><div class="zh">${q.zh}</div><div class="qa"><button class="go" data-chk>Check 检查</button><span class="fb"></span></div><div class="hb"></div></div>`}).join('');
+  host.querySelectorAll('.q').forEach(card=>{
+    const q=qs[+card.dataset.q];let tries=0;
+    card.querySelectorAll('.opts').forEach(o=>o.querySelectorAll('button').forEach(b=>b.onclick=()=>{o.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));o.dataset.val=b.dataset.v;o.classList.remove('bad','good');sfx.pop()}));
+    card.querySelectorAll('.tbox').forEach(tb=>{const upd=d=>{let n=Math.max(0,Math.min(20,+tb.dataset.n+d));tb.dataset.n=n;$('.tv',tb).innerHTML=tallyHTML(n);sfx.pop()};$('[data-tadd]',tb).onclick=()=>upd(1);$('[data-tun]',tb).onclick=()=>upd(-1)});
+    const parts=()=>q.a.map((_,i)=>card.querySelector(`[data-p="${i}"]`));
+    const vals=()=>parts().map(p=>p.tagName==='INPUT'?p.value:p.classList.contains('opts')?(p.dataset.val||''):p.dataset.n);
+    const okPart=(i,v)=>{const a=q.a[i];if(a&&a.o)return norm(v)===norm(a.a);if(a&&a.tally!=null)return +v===a.tally;if(a&&a.any)return a.any.some(x=>norm(x)===norm(v));return norm(v)===norm(a)};
+    const win=(peek)=>{card.classList.add('done');solved.add(card.dataset.q);const p=pick(PRAISE);$('.fb',card).className='fb ok';$('.fb',card).textContent=peek?'Now you know it! 记住啦！':p[0]+' '+p[1];
+      parts().forEach(p=>{p.classList.add('good');if(p.tagName==='INPUT')p.disabled=true});$('[data-chk]',card).disabled=true;sfx.ok();if(!peek&&S.voice)say(p[0]);
+      if(solved.size===qs.length)setTimeout(onAll,700)};
+    const check=()=>{const v=vals();if(v.some(x=>x===''||x==null)){$('.fb',card).className='fb no';$('.fb',card).textContent='Fill every blank first! 先填完所有空';return}
+      const ok=q.check?q.check(v):v.every((x,i)=>okPart(i,x));
+      if(ok){win(false);return}
+      tries++;sfx.no();const r=pick(RETRY);$('.fb',card).className='fb no';$('.fb',card).textContent=r[0]+' '+r[1];
+      if(!q.check)parts().forEach((p,i)=>{p.classList.remove('bad','good');p.offsetWidth;p.classList.add(okPart(i,v[i])?'good':'bad')});
+      else parts().forEach(p=>{p.classList.remove('bad');p.offsetWidth;p.classList.add('bad')});
+      $('.hb',card).innerHTML=`<div class="hint"><b>Hint 提示：</b>${esc(q.h[0])} ${spk(q.h[0])}<br><span class="zh">${q.h[1]}</span>${opt.fast?'<div class="next" style="justify-content:flex-start;margin-top:8px"><button data-new>Try another question 换一题</button><button data-full>Play the full mission 完整闯关</button></div>':tries>=3?'<br><button data-peek style="margin-top:6px">Show me the answer 看答案</button>':''}</div>`;
+      if(opt.fast){$('[data-new]',card).onclick=opt.onNew;$('[data-full]',card).onclick=opt.onFull}
+      const pk=$('[data-peek]',card);if(pk)pk.onclick=()=>{parts().forEach((p,i)=>{const a=q.a[i];if(p.tagName==='INPUT')p.value=a&&a.any?a.any[0]:a;else if(p.classList.contains('opts')){p.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',norm(b.dataset.v)===norm(a.a)));p.dataset.val=a.a}else{p.dataset.n=a.tally;$('.tv',p).innerHTML=tallyHTML(a.tally)}});win(true)}};
+    $('[data-chk]',card).onclick=check;
+    card.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')check()}));
+  });
+}
+
+/* ---------- celebrations ---------- */
+function confetti(n=80){for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=COLS[i%6];c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.append(c);setTimeout(()=>c.remove(),4200)}}
+function overlay(html){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="ovc" role="dialog" aria-modal="true">${html}</div>`;document.body.append(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()});return o}
+function celebEn(all,wd,w,d){return all?'Thirty stars! You are the 30-Day Math Champion!':wd?`${WKN[w][0]} complete! You won the ${WKN[w][0]} trophy!`:`Day ${d} complete! You won a star!`}
+function celebrate(first){
+  sfx.star();confetti();const n=starCount(),w=weekOf(cur.d),wd=weekDone(w),all=n>=30;
+  const en=celebEn(all,wd,w,cur.d);
+  const zh=all?'集满 30 颗星，你是 30 天数学冠军！':wd?`第 ${w+1} 周完成，赢得本周奖杯！`:`第 ${cur.d} 天完成！你赢得了一颗星！`;
+  const dt=new Date(),ds=`${dt.getDate()} ${dt.toLocaleString('en-GB',{month:'long'})} ${dt.getFullYear()}`;
+  const o=overlay(all?`<div class="cert"><div class="bigstar">${STAR()}</div><p style="margin:0;font-weight:800">Certificate of Achievement · 荣誉证书</p><h3>Yuanyuan</h3><p style="font-weight:800">is a 30-Day Math Champion!<br><span class="zh">完成全部 30 天数学闯关</span></p><p>30 / 30 stars · ${ds}${S.reward?'<br>Reward: '+esc(S.reward):''}</p></div><p>One more mission: teach your favourite trick! 最后一个任务：教一个最喜欢的妙招！</p><button class="go" id="ovT">Be the teacher 当小老师 →</button>`
+   :`<div class="bigstar">${STAR()}</div><h3>${en}</h3><p class="zh" style="font-size:17px">${zh}</p><p style="font-weight:800">${n} / 30 stars ${S.reward&&wd?'· Reward: '+esc(S.reward):''}</p><p>One more mission: teach it to your grown-up! 最后一个任务：教会爸爸妈妈！</p><button class="go" id="ovT">Be the teacher 当小老师 →</button>`);
+  if(all||wd)confetti(120);if(S.voice)say(en);
+  $('#ovT',o).onclick=()=>{o.remove();cur.step='teach';renderStep()};
+}
+const FPL={choose:['Play the full mission, or try a Fast Pass?','完整闯关，还是快速通关？'],ask:['Fast Pass! Answer one question to pass this island.','快速通关！答对一道题就能通过这个岛。'],win:['Fast Pass complete! You earned a silver star. The next island is open!','快速通关成功！你得到一颗银星，下一个岛开启啦！']};
+function chooser(n){
+  const D=DAYS[n-1];if(S.voice)say(FPL.choose[0]);
+  const o=overlay(`<div class="bot" style="width:90px;margin:auto">${BOT}</div><h3>Day ${n} · ${esc(D.title)}</h3><p class="zh" style="font-size:16px">${D.zh}</p><p style="font-weight:800">${FPL.choose[0]} ${spk(FPL.choose[0])}<br><span class="zh">${FPL.choose[1]}</span></p>
+  <div class="fpc"><button class="go" id="cFull">Play the full mission<small>完整闯关 · gold star 金星</small></button><button id="cFast">⚡ Fast Pass<small>答 1 题快速通关 · silver star 银星</small></button></div>`);
+  $('#cFull',o).onclick=()=>{o.remove();location.hash='day-'+n};$('#cFast',o).onclick=()=>{o.remove();fastPass(n)}}
+let lastFP=null;
+function fastPass(n){
+  const D=DAYS[n-1],pool=[...D.ch,...(D.fix.qs||[]),...(D.learn.qs||[])];let q;do{q=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&q===lastFP);lastFP=q;
+  const o=overlay(`<h3>⚡ Fast Pass · Day ${n}</h3><p style="font-weight:800;margin:4px 0">${FPL.ask[0]} ${spk(FPL.ask[0])}<br><span class="zh">${FPL.ask[1]}</span></p><div class="qs" id="fq" style="text-align:left"></div><div class="next"><button id="fBack">Back to map 回地图</button></div>`);
+  if(S.voice)say(FPL.ask[0]);
+  $('#fBack',o).onclick=()=>o.remove();
+  renderQs($('#fq',o),[q],()=>{S.stars[n]=true;S.fast[n]=true;save();sfx.star();confetti(60);drawMap();if(S.voice)say(FPL.win[0]);
+    o.querySelector('.ovc').innerHTML=`<div class="bigstar">${STAR('#d7dee8')}</div><h3>Day ${n} passed! ⚡</h3><p style="font-weight:800">${FPL.win[0]} ${spk(FPL.win[0])}<br><span class="zh">${FPL.win[1]}</span></p><p>Come back any time to play the full mission and turn it gold. 随时回来完整闯关，把银星变金星。</p><div class="next" style="justify-content:center">${n<DAYS.length?`<button class="go" id="fNext">Next island 下一个岛 → Day ${n+1}</button>`:''}<button id="fMap">Back to map 回地图</button></div>`;
+    $('#fMap',o).onclick=()=>{o.remove();heroDefault()};const nx=$('#fNext',o);if(nx)nx.onclick=()=>{o.remove();if(S.stars[n+1])location.hash='day-'+(n+1);else chooser(n+1)}},
+   {fast:true,onNew:()=>{o.remove();fastPass(n)},onFull:()=>{o.remove();location.hash='day-'+n}});
+}
+const progCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,stars:S.stars,fast:S.fast,done:S.done,teach:S.teach,mood:S.mood,reward:S.reward}))));
+function loadCode(c){const o=JSON.parse(decodeURIComponent(escape(atob(String(c).replace(/\s+/g,'')))));if(!o||o.v!==1||typeof o.stars!=='object')throw 0;
+  let n=0;for(const d in o.stars){if(!o.stars[d]||!(+d>=1&&+d<=DAYS.length))continue;const gold=S.stars[d]&&!S.fast[d];if(!S.stars[d])n++;S.stars[d]=true;if(gold)continue;if(o.fast&&o.fast[d])S.fast[d]=true;else delete S.fast[d]}
+  for(const k of ['done','teach','mood'])if(o[k]&&typeof o[k]==='object')for(const d in o[k])if(+d>=1&&+d<=DAYS.length)S[k][d]=o[k][d];
+  if(!S.reward&&typeof o.reward==='string')S.reward=o.reward.slice(0,80);save();return n}
+function parents(){
+  const ex=[['Q1 100 square jumps 百格板跳格','Unit 1.1 p.10 Hundreds, tens & ones'],['Q8 Rounding & "does not" 四舍五入与否定词','Unit 1.2–1.3 p.14 Partition & estimate'],['Q7 Two weeks later 两周后日期','Unit 3.1 p.36 3-digit addition'],['Q10 Block graph difference 条形图算差','Unit 2.1 p.24 & 3.2 p.42 Tally & subtraction'],['Q11–12 Inverse & missing digits 逆运算与填缺','Unit 9.3 p.143 Complements to 100/1000'],['Q3 Ruler not starting at 0 尺子非零起点','Unit 6.1 p.89 mm, cm & m'],['Q4, 5, 13 Hidden people, double & half 人数与倍半','Unit 5.1–5.2 p.71 Multiply, divide & 2×/4×/8×']];
+  const rows=DAYS.map((D,i)=>i<7?ex[i]:[esc(D.fix.tag),esc(D.learn.tag.replace("Learner's Book 3 · ",''))]);
+  const o=overlay(`<div class="par"><h3 style="text-align:center">Parent's Guide 陪练小贴士</h3>
+  <p>Spend 45–50 minutes each day. Let Yuanyuan drive: she taps, answers and reads aloud. Pause the animations to ask "What will happen next?" Focus on circling clue words, drawing models, and role-reversal. 每天 45–50 分钟。让沅沅自己操作、作答、朗读；看动画时暂停问她“接下来会怎样？”。重点：圈关键词、画图、角色互换。</p>
+  <p>Each day: Exam Fix (Days 1–7) or Warm-up review (Days 8–30) → Learn (Learner's Book 3 topic; Days 1–7 show page numbers, Days 8–30 name the topic so you can find it in your edition) → Challenge Card (answer all = 1 star) → Be the Teacher. Five weeks, 30 stars, a trophy each week and a certificate at the end. 每天：错题救回（第1–7天）或热身复习（第8–30天）→ 课本预习（第8–30天按主题找对应章节）→ 闯关得 1 星 → 当小老师。</p>
+  <div style="overflow-x:auto"><table><tr><th>Day</th><th>Exam fix / warm-up</th><th>Year 3 topic</th><th>Feeling</th></tr>${rows.map((r,i)=>`<tr><td>${i+1} ${S.stars[i+1]?(S.fast[i+1]?'⚡':'★'):''}</td><td>${r[0]}</td><td>${r[1]}</td><td>${S.mood[i+1]||'–'}</td></tr>`).join('')}</table></div>
+  <h4 style="margin:14px 0 4px">Progress code 进度码</h4><p style="margin:0 0 6px">Move Yuanyuan's stars to another device: copy this code, then paste it on the other device. 把进度搬到另一台设备：复制进度码，在另一台设备上粘贴。</p>
+  <textarea id="pcOut" readonly rows="2" style="width:100%;font-size:13px;border-radius:10px;border:2px solid #c9d6ee;padding:8px">${progCode()}</textarea>
+  <div class="next" style="justify-content:flex-start;margin-top:6px"><button id="cpc">Copy code 复制</button></div>
+  <textarea id="pcIn" rows="2" style="width:100%;font-size:16px;border-radius:10px;border:2px solid #c9d6ee;padding:8px;margin-top:8px" placeholder="Paste a code here 在这里粘贴进度码"></textarea>
+  <div class="next" style="justify-content:flex-start;margin-top:6px;align-items:center"><button class="go" id="ldc">Load code 载入进度</button><span id="pcMsg" style="font-weight:800"></span></div>
+  <label for="rw">Weekly reward (finish a whole week) 每周奖励（完成一整周）</label><input type="text" id="rw" value="${esc(S.reward)}" placeholder="e.g. a trip to the park">
+  <label><input type="checkbox" id="ua" ${S.unlockAll?'checked':''}> Unlock all islands 解锁全部岛屿</label>
+  <div class="next"><button id="rs">Reset progress 重置进度</button><button class="go" id="cl">Done 完成</button></div></div>`);
+  $('#cpc',o).onclick=()=>{const t=$('#pcOut',o);t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{$('#cpc',o).textContent='Copied ✓ 已复制'}).catch(()=>{try{document.execCommand('copy');$('#cpc',o).textContent='Copied ✓ 已复制'}catch(e){$('#cpc',o).textContent='Select & copy manually 请手动复制'}})};
+  $('#ldc',o).onclick=()=>{try{const n=loadCode($('#pcIn',o).value);$('#pcMsg',o).style.color='var(--leaf)';$('#pcMsg',o).textContent=`Loaded ✓ +${n} star${n===1?'':'s'} 已载入`;$('#pcOut',o).value=progCode();drawMap();sfx.ok()}catch(e){$('#pcMsg',o).style.color='var(--coral)';$('#pcMsg',o).textContent='That code did not work 进度码无效';sfx.no()}};
+  $('#rw',o).oninput=e=>{S.reward=e.target.value.slice(0,80);save()};
+  $('#ua',o).onchange=e=>{S.unlockAll=e.target.checked;save();drawMap()};
+  $('#rs',o).onclick=e=>{if(e.target.dataset.c){S.stars={};S.fast={};S.done={};S.teach={};S.mood={};save();o.remove();location.hash='map';route()}else{e.target.dataset.c=1;e.target.textContent='Tap again to reset 再点一次确认'}};
+  $('#cl',o).onclick=()=>{o.remove();drawMap();heroDefault()};
+}
+
+window.__allSpeech=()=>{const L=[];let pk=0;const add=t=>t&&L.push([t,pk]);
+  DAYS.forEach((D,i)=>{pk=i+1;add(D.story[0]);add(D.teach[0]);D.keys.forEach(k=>add(k[0]));
+    ['fix','learn'].forEach(k=>{(D[k].scenes||[]).forEach(sc=>add(sc.en));(D[k].qs||[]).forEach(q=>{add(q.t.replace(/\[\d\]/g,' blank '));add(q.h[0])})});
+    D.ch.forEach(q=>{add(q.t.replace(/\[\d\]/g,' blank '));add(q.h[0])});add(celebEn(false,false,0,i+1))});
+  pk=0;for(let n=0;n<=30;n++)add(heroLines(n)[0]);add(LOCKMSG[0]);WKN.forEach((_,w)=>add(celebEn(false,true,w,1)));add(celebEn(true));
+  PRAISE.forEach(p=>add(p[0]));Object.values(FPL).forEach(r=>add(r[0]));Object.values(MOODR).forEach(r=>add(r[0]));
+  const seen=new Set(),out=[];for(const [t,p] of L){const st=speechText(t),id=sid(st);if(!seen.has(id)){seen.add(id);out.push({id,text:st,p})}}return out};
+/* ---------- routing + boot ---------- */
+function route(){
+  tok++;stopSpeech();
+  const dn=location.hash.match(/^#done-(\d{1,2})$/);
+  if(dn){const k=Math.min(+dn[1],DAYS.length);for(let d=1;d<=k;d++){if(!S.stars[d]||S.fast[d]){S.stars[d]=true;delete S.fast[d]}}save();mapWk=null;history.replaceState(null,'','#map')}
+  const m=location.hash.match(/^#day-(\d{1,2})$/);
+  if(m&&+m[1]>=1&&+m[1]<=DAYS.length&&unlocked(+m[1]-1)){openDay(+m[1]);return}
+  $('#dayV').classList.add('hide');$('#mapV').classList.remove('hide');drawMap();heroDefault();
+}
+const tgl=(id,k)=>{const b=$(id);b.classList.toggle('off',!S[k]);b.setAttribute('aria-pressed',S[k])};
+$('#sndB').onclick=()=>{S.sound=!S.sound;save();tgl('#sndB','sound')};
+$('#vocB').onclick=()=>{S.voice=!S.voice;save();tgl('#vocB','voice');if(!S.voice)stopSpeech();};
+$('#parB').onclick=parents;$('#home').onclick=()=>location.hash='map';$('#backB').onclick=()=>location.hash='map';
+$('#heroBot').innerHTML=BOT;
+window.addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{if(!$('#mapV').classList.contains('hide'))drawMap()});ro.observe($('#sea'));
+const start=d=>{if(d&&d.stars)Object.assign(S,d);tgl('#sndB','sound');tgl('#vocB','voice');route()};
+setTimeout(()=>loadPack(0).catch(()=>{}),800);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
